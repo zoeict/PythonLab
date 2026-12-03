@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 265" width="380" height="265" role="img" font-family="'Noto Sans TC', 'JetBrains Mono', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#18181B"/>
+    </marker>
+    <style>
+      .shape { fill: #FFFFFF; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .term { fill: #F4F4F5; stroke: #18181B; stroke-width: 1.9; }
+      .dec { fill: #FEFCE8; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .io { fill: #F0F9FF; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .line { fill: none; stroke: #18181B; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+      .txt { fill: #18181B; font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .code { fill: #18181B; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 13.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .lbl { fill: #18181B; font-size: 12.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="380" height="265" fill="#FFFFFF"/>
+  <path class="line" d="M 150 12 L 150 42" marker-end="url(#arrow)"/>
+  <polygon class="dec" points="150,44.0 224.0,76 150,108.0 76.0,76"/>
+  <text class="code" x="150" y="76">條件判斷</text>
+  <path class="line" d="M 224 76 L 260 76" marker-end="url(#arrow)"/>
+  <text class="lbl" x="242" y="63">否</text>
+  <rect class="term" x="261.0" y="58.0" width="98" height="36" rx="18.0" ry="18.0"/>
+  <text class="txt" x="310" y="76">離開循環</text>
+  <path class="line" d="M 150 108 L 150 134" marker-end="url(#arrow)"/>
+  <text class="lbl" x="135" y="119">是</text>
+  <rect class="shape" x="82.0" y="137.0" width="136" height="38" rx="3"/>
+  <text class="txt" x="150" y="156.0">處理步驟 1</text>
+  <path class="line" d="M 150 175 L 150 198" marker-end="url(#arrow)"/>
+  <rect class="shape" x="82.0" y="201.0" width="136" height="38" rx="3"/>
+  <text class="txt" x="150" y="220.0">處理步驟 2</text>
+  <path class="line" d="M 150 239 L 150 254 L 42 254 L 42 26 L 148 26" marker-end="url(#arrow)"/>
+</svg>

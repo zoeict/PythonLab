@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 355" width="410" height="355" role="img" font-family="'Noto Sans TC', 'JetBrains Mono', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#18181B"/>
+    </marker>
+    <style>
+      .shape { fill: #FFFFFF; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .term { fill: #F4F4F5; stroke: #18181B; stroke-width: 1.9; }
+      .dec { fill: #FEFCE8; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .io { fill: #F0F9FF; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .line { fill: none; stroke: #18181B; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+      .txt { fill: #18181B; font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .code { fill: #18181B; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 13.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .lbl { fill: #18181B; font-size: 12.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="410" height="355" fill="#FFFFFF"/>
+  <rect class="term" x="100.0" y="8.0" width="90" height="32" rx="16.0" ry="16.0"/>
+  <text class="txt" x="145" y="24">開始</text>
+  <path class="line" d="M 145 40 L 145 60" marker-end="url(#arrow)"/>
+  <rect class="shape" x="81.0" y="62.0" width="128" height="44" rx="3"/>
+  <text class="code" x="145" y="75.0">X ← 10</text>
+  <text class="code" x="145" y="93.0">Y ← 3</text>
+  <path class="line" d="M 145 106 L 145 130" marker-end="url(#arrow)"/>
+  <polygon class="dec" points="145,132.0 254.0,166 145,200.0 36.0,166"/>
+  <text class="code" x="145" y="166">X &lt; 30 AND Y &gt; 0 ?</text>
+  <path class="line" d="M 254 166 L 284 166" marker-end="url(#arrow)"/>
+  <text class="lbl" x="269" y="153">否</text>
+  <polygon class="io" points="301.0,148.0 409.0,148.0 383.0,184.0 275.0,184.0"/>
+  <text class="code" x="342" y="166">輸出 X</text>
+  <path class="line" d="M 342 184 L 342 212" marker-end="url(#arrow)"/>
+  <rect class="term" x="297.0" y="214.0" width="90" height="32" rx="16.0" ry="16.0"/>
+  <text class="txt" x="342" y="230">結束</text>
+  <path class="line" d="M 145 200 L 145 224" marker-end="url(#arrow)"/>
+  <text class="lbl" x="129" y="211">是</text>
+  <rect class="shape" x="72.0" y="225.0" width="146" height="38" rx="3"/>
+  <text class="code" x="145" y="244.0">X ← X + 10</text>
+  <path class="line" d="M 145 263 L 145 286" marker-end="url(#arrow)"/>
+  <rect class="shape" x="72.0" y="287.0" width="146" height="38" rx="3"/>
+  <text class="code" x="145" y="306.0">Y ← Y - 1</text>
+  <path class="line" d="M 72 306 L 26 306 L 26 118 L 143 118" marker-end="url(#arrow)"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 320" width="260" height="320" role="img" font-family="'Noto Sans TC', 'JetBrains Mono', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#18181B"/>
+    </marker>
+    <style>
+      .shape { fill: #FFFFFF; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .term { fill: #F4F4F5; stroke: #18181B; stroke-width: 1.9; }
+      .dec { fill: #FEFCE8; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .io { fill: #F0F9FF; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .line { fill: none; stroke: #18181B; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+      .txt { fill: #18181B; font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .code { fill: #18181B; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 13.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .lbl { fill: #18181B; font-size: 12.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="260" height="320" fill="#FFFFFF"/>
+  <rect class="term" x="82.0" y="14.0" width="96" height="36" rx="18.0" ry="18.0"/>
+  <text class="txt" x="130" y="32">開始</text>
+  <path class="line" d="M 130 50 L 130 78" marker-end="url(#arrow)"/>
+  <polygon class="io" points="79.0,79.0 207.0,79.0 181.0,117.0 53.0,117.0"/>
+  <text class="code" x="130" y="98">輸入 X</text>
+  <path class="line" d="M 130 117 L 130 145" marker-end="url(#arrow)"/>
+  <rect class="shape" x="53.0" y="146.0" width="154" height="40" rx="3"/>
+  <text class="code" x="130" y="166.0">V ← X * X * X</text>
+  <path class="line" d="M 130 186 L 130 214" marker-end="url(#arrow)"/>
+  <polygon class="io" points="79.0,215.0 207.0,215.0 181.0,253.0 53.0,253.0"/>
+  <text class="code" x="130" y="234">輸出 V</text>
+  <path class="line" d="M 130 253 L 130 278" marker-end="url(#arrow)"/>
+  <rect class="term" x="82.0" y="280.0" width="96" height="36" rx="18.0" ry="18.0"/>
+  <text class="txt" x="130" y="298">結束</text>
+</svg>

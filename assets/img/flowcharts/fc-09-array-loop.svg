@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 390" width="440" height="390" role="img" font-family="'Noto Sans TC', 'JetBrains Mono', system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#18181B"/>
+    </marker>
+    <style>
+      .shape { fill: #FFFFFF; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .term { fill: #F4F4F5; stroke: #18181B; stroke-width: 1.9; }
+      .dec { fill: #FEFCE8; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .io { fill: #F0F9FF; stroke: #18181B; stroke-width: 1.9; stroke-linejoin: round; }
+      .line { fill: none; stroke: #18181B; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+      .txt { fill: #18181B; font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .code { fill: #18181B; font-family: 'JetBrains Mono', 'Noto Sans TC', monospace; font-size: 13.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+      .lbl { fill: #18181B; font-size: 12.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="440" height="390" fill="#FFFFFF"/>
+  <rect class="shape" x="82.0" y="9.0" width="166" height="38" rx="3"/>
+  <text class="code" x="165" y="28.0">k ← 1, c ← 0</text>
+  <path class="line" d="M 165 47 L 165 70" marker-end="url(#arrow)"/>
+  <polygon class="dec" points="165,72.0 239.0,102 165,132.0 91.0,102"/>
+  <text class="code" x="165" y="102">k &lt;= 5 ?</text>
+  <path class="line" d="M 239 102 L 284 102" marker-end="url(#arrow)"/>
+  <text class="lbl" x="261" y="89">否</text>
+  <polygon class="io" points="303.0,84.0 415.0,84.0 389.0,120.0 277.0,120.0"/>
+  <text class="code" x="346" y="102">輸出 c</text>
+  <path class="line" d="M 346 120 L 346 148" marker-end="url(#arrow)"/>
+  <rect class="term" x="301.0" y="150.0" width="90" height="32" rx="16.0" ry="16.0"/>
+  <text class="txt" x="346" y="166">結束</text>
+  <path class="line" d="M 165 132 L 165 158" marker-end="url(#arrow)"/>
+  <text class="lbl" x="149" y="144">是</text>
+  <polygon class="dec" points="165,160.0 241.0,190 165,220.0 89.0,190"/>
+  <text class="code" x="165" y="190">M[k] &gt; 4 ?</text>
+  <path class="line" d="M 89 190 L 76 190 L 76 236" marker-end="url(#arrow)"/>
+  <text class="lbl" x="82" y="177">是</text>
+  <rect class="shape" x="17.0" y="239.0" width="118" height="38" rx="3"/>
+  <text class="code" x="76" y="258.0">c ← c + 1</text>
+  <path class="line" d="M 241 190 L 254 190 L 254 236" marker-end="url(#arrow)"/>
+  <text class="lbl" x="248" y="177">否</text>
+  <rect class="shape" x="176.0" y="239.0" width="156" height="38" rx="3"/>
+  <text class="code" x="254" y="258.0">M[k] ← M[k] * 3</text>
+  <path class="line" d="M 76 277 L 76 296 L 165 296 L 165 304" marker-end="url(#arrow)"/>
+  <path class="line" d="M 254 277 L 254 296 L 165 296"/>
+  <rect class="shape" x="100.0" y="306.0" width="130" height="38" rx="3"/>
+  <text class="code" x="165" y="325.0">k ← k + 1</text>
+  <path class="line" d="M 165 344 L 165 368 L 414 368 L 414 58 L 167 58" marker-end="url(#arrow)"/>
+</svg>

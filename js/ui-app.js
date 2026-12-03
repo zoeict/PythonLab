@@ -2001,9 +2001,8 @@ function buildCatalogHtml() {
       : Object.keys(LESSON_SHORT_TITLES).map((k) => ({ ch: Number(k), term: Number(k) <= 11 ? 1 : 2, lcode: 'L' + String(k).padStart(2, '0'), title: LESSON_SHORT_TITLES[k] }));
     const t1 = lessonsArr.filter((l) => l.term === 1);
     const t2 = lessonsArr.filter((l) => l.term === 2);
-    const renderSec = (label, arr) => `
+    const renderSec = (arr) => `
       <div class="space-y-1.5">
-        <p class="t-mono font-semibold m-0 px-1" style="color: var(--ink-muted);">${label}</p>
         ${arr.map((les) => {
           const st = getChapterStats(les.ch);
           const unl = isChapterUnlocked(les.ch);
@@ -2015,7 +2014,7 @@ function buildCatalogHtml() {
           </button>`;
         }).join('')}
       </div>`;
-    return { title: '計分練習目錄（上學期必修 D）', html: renderSec('上學期必修 D', t1) };
+    return { title: '計分練習目錄', html: renderSec(t1) };
   }
 
   if (state.tab === 'textbook') {

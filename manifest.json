@@ -1,6 +1,6 @@
 {
-  "name": "ICT Python Lab 上學期（必修 D）",
-  "short_name": "Python 上學期",
+  "name": "ICT Python Lab",
+  "short_name": "Python Lab",
   "description": "HKDSE ICT Python 互動學習平台",
   "start_url": "./index.html",
   "display": "standalone",

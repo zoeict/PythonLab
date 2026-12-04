@@ -17,7 +17,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
-  <link rel="stylesheet" href="./css/styles.css?v=9.5-t1" />
+  <link rel="stylesheet" href="./css/styles.css?v=9.6-t1" />
 </head>
 <body>
 
@@ -480,11 +480,14 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               <div class="lg:col-span-8 space-y-3">
                 <div id="tierDiffBar" class="hidden surface-card px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-                  <span class="t-ctrl font-semibold" style="color: var(--ink-secondary);">自選作答難度：</span>
-                  <div class="inline-flex items-center gap-1.5">
-                    <button type="button" id="tierDiffBtn1" onclick="setTierDiffMode(1)" class="btn-glass py-1 px-3 t-ctrl font-semibold is-active">難度一：引導填空</button>
-                    <button type="button" id="tierDiffBtn2" onclick="setTierDiffMode(2)" class="btn-glass py-1 px-3 t-ctrl font-semibold">難度二：空白挑戰</button>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="t-ctrl font-semibold" style="color: var(--ink-secondary);">自選難度：</span>
+                    <span id="tierDiffLabel" class="t-ctrl font-bold" style="color: var(--ink-primary);">★ 難度一星（引導填空）</span>
                   </div>
+                  <button type="button" id="tierDiffToggleBtn" onclick="toggleTierDiffMode()" class="inline-flex items-center gap-2 bg-transparent border-0 cursor-pointer p-0" aria-pressed="false">
+                    <span id="tierDiffStateBadge" class="t-mono text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--bg-well); color: var(--ink-secondary);">OFF</span>
+                    <span id="sw-tierDiff" class="switch-track"><span class="switch-thumb"></span></span>
+                  </button>
                 </div>
                 <div class="editor-shell">
                   <div class="editor-header px-3.5 py-2 flex items-center justify-between gap-2">
@@ -911,13 +914,13 @@
   </div>
 
   <!-- MODULAR SCRIPTS -->
-  <script src="./js/data-curriculum.js?v=9.5-t1" defer></script>
-  <script src="./js/data-practice.js?v=9.5-t1" defer></script>
-  <script src="./js/config.js?v=9.5-t1" defer></script>
-  <script src="./js/api.js?v=9.5-t1" defer></script>
-  <script src="./js/pyodide-engine.js?v=9.5-t1" defer></script>
-  <script src="./js/fx-crystal-badge.js?v=9.5-t1" defer></script>
-  <script src="./js/mascot-oei.js?v=9.5-t1" defer></script>
-  <script src="./js/ui-app.js?v=9.5-t1" defer></script>
+  <script src="./js/data-curriculum.js?v=9.6-t1" defer></script>
+  <script src="./js/data-practice.js?v=9.6-t1" defer></script>
+  <script src="./js/config.js?v=9.6-t1" defer></script>
+  <script src="./js/api.js?v=9.6-t1" defer></script>
+  <script src="./js/pyodide-engine.js?v=9.6-t1" defer></script>
+  <script src="./js/fx-crystal-badge.js?v=9.6-t1" defer></script>
+  <script src="./js/mascot-oei.js?v=9.6-t1" defer></script>
+  <script src="./js/ui-app.js?v=9.6-t1" defer></script>
 </body>
 </html>

@@ -2964,21 +2964,36 @@ function getEffectiveStarter(q) {
 function syncTierDiffUI(q) {
   document.body.dataset.tab = state.tab;
   const bar = document.getElementById('tierDiffBar');
-  const b1 = document.getElementById('tierDiffBtn1');
-  const b2 = document.getElementById('tierDiffBtn2');
+  const lbl = document.getElementById('tierDiffLabel');
+  const sw = document.getElementById('sw-tierDiff');
+  const badge = document.getElementById('tierDiffStateBadge');
+  const btn = document.getElementById('tierDiffToggleBtn');
   const synGrp = document.getElementById('syntaxHelperGroup');
   const helperRow = document.getElementById('editorHelperRow');
   const zhSlot = document.getElementById('chineseHelperSlot');
   const selectable = isTierSelectable(q);
   if (bar) bar.classList.toggle('hidden', !selectable);
-  const mode = selectable ? getTierDiffMode(q) : 1;
-  if (b1) b1.classList.toggle('is-active', mode === 1);
-  if (b2) b2.classList.toggle('is-active', mode === 2);
-  if (synGrp) synGrp.classList.toggle('hidden', selectable && mode === 2);
+  const isTwoStar = selectable && getTierDiffMode(q) === 2;
+  if (sw) sw.classList.toggle('is-on', isTwoStar);
+  if (btn) btn.setAttribute('aria-pressed', isTwoStar ? 'true' : 'false');
+  if (lbl) lbl.textContent = isTwoStar ? '★★ 難度二星（空白挑戰）' : '★ 難度一星（引導填空）';
+  if (badge) {
+    badge.textContent = isTwoStar ? 'ON' : 'OFF';
+    badge.style.background = isTwoStar ? 'var(--accent-lemon-soft)' : 'var(--bg-well)';
+    badge.style.color = isTwoStar ? 'var(--ink-primary)' : 'var(--ink-secondary)';
+  }
+  if (synGrp) synGrp.classList.toggle('hidden', isTwoStar);
   if (helperRow) {
     const hasZh = Boolean(zhSlot && zhSlot.children && zhSlot.children.length > 0);
-    helperRow.classList.toggle('hidden', selectable && mode === 2 && !hasZh);
+    helperRow.classList.toggle('hidden', isTwoStar && !hasZh);
   }
+}
+
+function toggleTierDiffMode() {
+  const q = getActiveQuestion();
+  if (!isTierSelectable(q)) return;
+  const nextMode = getTierDiffMode(q) === 2 ? 1 : 2;
+  setTierDiffMode(nextMode);
 }
 
 function setTierDiffMode(mode) {
@@ -3000,5 +3015,5 @@ function setTierDiffMode(mode) {
     markAuditSystemFill(editor.value);
     updateLineNumbers();
   }
-  showToast(targetMode === 2 ? '已切換至「難度二：空白挑戰」（僅保留中文字快捷按鈕）' : '已切換至「難度一：引導填空」');
+  showToast(targetMode === 2 ? '已切換至 ★★ 難度二星（空白挑戰，僅保留中文字快捷按鈕）' : '已切換至 ★ 難度一星（引導填空）');
 }

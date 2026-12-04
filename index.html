@@ -17,7 +17,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
-  <link rel="stylesheet" href="./css/styles.css?v=9.3-t1" />
+  <link rel="stylesheet" href="./css/styles.css?v=9.5-t1" />
 </head>
 <body>
 
@@ -396,18 +396,8 @@
 
       <!-- Home Bottom-Right Build & Release Notice -->
       <div class="flex justify-end pt-1">
-        <div class="text-left t-mono text-[11px] leading-relaxed px-3.5 py-2.5 rounded-xl max-w-md space-y-1.5" style="color: var(--ink-muted); background: var(--bg-glass); border: 1px solid var(--hairline);">
-          <div class="flex items-center justify-between gap-4 pb-1 hairline-b">
-            <span>更新資訊：<span id="homeVersionLabel" class="font-semibold" style="color: var(--ink-secondary);">Python Lab V3</span></span>
-            <span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-04  13:45:00</span>
-          </div>
-          <div class="font-semibold" style="color: var(--ink-primary);">最新系統優化：</div>
-          <ul class="m-0 pl-4 space-y-0.5" style="color: var(--ink-secondary);">
-            <li>進行測試輸出時會列出輸入的測試數值</li>
-            <li>列明錯處時新增中文版錯誤解釋</li>
-            <li>延長至兩小時才自動登出，登出前 5 分鐘彈出儲存提醒</li>
-            <li>編輯程式時支援本機自動暫存及「↶ 復原」防誤刪</li>
-          </ul>
+        <div class="text-right t-mono text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl" style="color: var(--ink-muted); background: var(--bg-glass); border: 1px solid var(--hairline);">
+          <div>更新時間：<span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-04  14:12:00</span></div>
         </div>
       </div>
     </section>
@@ -489,6 +479,13 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               <div class="lg:col-span-8 space-y-3">
+                <div id="tierDiffBar" class="hidden surface-card px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                  <span class="t-ctrl font-semibold" style="color: var(--ink-secondary);">自選作答難度：</span>
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" id="tierDiffBtn1" onclick="setTierDiffMode(1)" class="btn-glass py-1 px-3 t-ctrl font-semibold is-active">難度一：引導填空</button>
+                    <button type="button" id="tierDiffBtn2" onclick="setTierDiffMode(2)" class="btn-glass py-1 px-3 t-ctrl font-semibold">難度二：空白挑戰</button>
+                  </div>
+                </div>
                 <div class="editor-shell">
                   <div class="editor-header px-3.5 py-2 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -502,12 +499,14 @@
                     </div>
                   </div>
 
-                  <div class="editor-helper-row px-3.5 py-1.5 flex items-center gap-1.5 flex-wrap" style="background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--editor-border);">
-                    <button type="button" onclick="insertCode('    ')" class="key-chip">Tab</button>
-                    <button type="button" onclick="insertCode(':')" class="key-chip">:</button>
-                    <button type="button" onclick="insertCode('()')" class="key-chip">( )</button>
-                    <button type="button" onclick="insertCode('&quot;&quot;')" class="key-chip">""</button>
-                    <button type="button" onclick="insertCode(' = ')" class="key-chip">=</button>
+                  <div id="editorHelperRow" class="editor-helper-row px-3.5 py-1.5 flex items-center gap-1.5 flex-wrap" style="background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--editor-border);">
+                    <span id="syntaxHelperGroup" class="inline-flex items-center gap-1.5 flex-wrap">
+                      <button type="button" onclick="insertCode('    ')" class="key-chip">Tab</button>
+                      <button type="button" onclick="insertCode(':')" class="key-chip">:</button>
+                      <button type="button" onclick="insertCode('()')" class="key-chip">( )</button>
+                      <button type="button" onclick="insertCode('&quot;&quot;')" class="key-chip">""</button>
+                      <button type="button" onclick="insertCode(' = ')" class="key-chip">=</button>
+                    </span>
                     <span id="chineseHelperSlot" class="inline-flex items-center gap-1.5 flex-wrap"></span>
                   </div>
 
@@ -912,13 +911,13 @@
   </div>
 
   <!-- MODULAR SCRIPTS -->
-  <script src="./js/data-curriculum.js?v=9.3-t1" defer></script>
-  <script src="./js/data-practice.js?v=9.3-t1" defer></script>
-  <script src="./js/config.js?v=9.3-t1" defer></script>
-  <script src="./js/api.js?v=9.3-t1" defer></script>
-  <script src="./js/pyodide-engine.js?v=9.3-t1" defer></script>
-  <script src="./js/fx-crystal-badge.js?v=9.3-t1" defer></script>
-  <script src="./js/mascot-oei.js?v=9.3-t1" defer></script>
-  <script src="./js/ui-app.js?v=9.3-t1" defer></script>
+  <script src="./js/data-curriculum.js?v=9.5-t1" defer></script>
+  <script src="./js/data-practice.js?v=9.5-t1" defer></script>
+  <script src="./js/config.js?v=9.5-t1" defer></script>
+  <script src="./js/api.js?v=9.5-t1" defer></script>
+  <script src="./js/pyodide-engine.js?v=9.5-t1" defer></script>
+  <script src="./js/fx-crystal-badge.js?v=9.5-t1" defer></script>
+  <script src="./js/mascot-oei.js?v=9.5-t1" defer></script>
+  <script src="./js/ui-app.js?v=9.5-t1" defer></script>
 </body>
 </html>

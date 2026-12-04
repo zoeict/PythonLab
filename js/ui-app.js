@@ -1311,7 +1311,7 @@ function resetCode() {
   if (!q) return;
   const editor = document.getElementById('codeEditor');
   const curVal = editor ? (editor.value || '') : '';
-  const starterVal = q.starter || '';
+  const starterVal = getEffectiveStarter(q);
   if (curVal.trim() && curVal.trim() !== starterVal.trim()) {
     if (!window.confirm('確定要重設成初始程式碼嗎？\n（如不小心按錯，重設後仍可按「↶ 復原」救回）')) {
       return;
@@ -2941,4 +2941,64 @@ function startSessionTimer(resetLoginTime = false) {
 
   tick();
   _sessionTickTimer = setInterval(tick, 1000);
+}
+
+// --- Tier 3 & 4 Self-Selected Difficulty (1: Guided Fill-in-the-Blank, 2: Blank + Chinese Chips Only) ---
+const _tierDiffPref = {};
+
+function isTierSelectable(q) {
+  return Boolean(q && state.tab === 'graded' && q.type === 'py' && (Number(q.tier) === 3 || Number(q.tier) === 4));
+}
+
+function getTierDiffMode(q) {
+  if (!isTierSelectable(q)) return 1;
+  return _tierDiffPref[q.id] === 2 ? 2 : 1;
+}
+
+function getEffectiveStarter(q) {
+  if (!q) return '';
+  if (isTierSelectable(q) && getTierDiffMode(q) === 2) return '';
+  return q.starter || '';
+}
+
+function syncTierDiffUI(q) {
+  document.body.dataset.tab = state.tab;
+  const bar = document.getElementById('tierDiffBar');
+  const b1 = document.getElementById('tierDiffBtn1');
+  const b2 = document.getElementById('tierDiffBtn2');
+  const synGrp = document.getElementById('syntaxHelperGroup');
+  const helperRow = document.getElementById('editorHelperRow');
+  const zhSlot = document.getElementById('chineseHelperSlot');
+  const selectable = isTierSelectable(q);
+  if (bar) bar.classList.toggle('hidden', !selectable);
+  const mode = selectable ? getTierDiffMode(q) : 1;
+  if (b1) b1.classList.toggle('is-active', mode === 1);
+  if (b2) b2.classList.toggle('is-active', mode === 2);
+  if (synGrp) synGrp.classList.toggle('hidden', selectable && mode === 2);
+  if (helperRow) {
+    const hasZh = Boolean(zhSlot && zhSlot.children && zhSlot.children.length > 0);
+    helperRow.classList.toggle('hidden', selectable && mode === 2 && !hasZh);
+  }
+}
+
+function setTierDiffMode(mode) {
+  const q = getActiveQuestion();
+  if (!isTierSelectable(q)) return;
+  const targetMode = mode === 2 ? 2 : 1;
+  const curMode = getTierDiffMode(q);
+  if (targetMode === curMode) return;
+  const editor = document.getElementById('codeEditor');
+  if (editor) {
+    try { localStorage.setItem('pl_t1_draft_' + q.id + '_d' + curMode, editor.value || ''); } catch (e) {}
+  }
+  _tierDiffPref[q.id] = targetMode;
+  syncTierDiffUI(q);
+  if (editor) {
+    let savedModeDraft = null;
+    try { savedModeDraft = localStorage.getItem('pl_t1_draft_' + q.id + '_d' + targetMode); } catch (e) {}
+    editor.value = (savedModeDraft !== null) ? savedModeDraft : getEffectiveStarter(q);
+    markAuditSystemFill(editor.value);
+    updateLineNumbers();
+  }
+  showToast(targetMode === 2 ? '已切換至「難度二：空白挑戰」（僅保留中文字快捷按鈕）' : '已切換至「難度一：引導填空」');
 }

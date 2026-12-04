@@ -2985,16 +2985,16 @@ function syncTierDiffUI(q) {
   const isTwoStar = selectable && getTierDiffMode(q) === 2;
   if (sw) sw.classList.toggle('is-on', isTwoStar);
   if (btn) btn.setAttribute('aria-pressed', isTwoStar ? 'true' : 'false');
-  if (lbl) lbl.textContent = isTwoStar ? '★★ 難度二星（空白挑戰）' : '★ 難度一星（引導填空）';
+  if (lbl) lbl.textContent = isTwoStar ? '★★ 難度二星' : '★ 難度一星';
   if (badge) {
     badge.textContent = isTwoStar ? 'ON' : 'OFF';
     badge.style.background = isTwoStar ? 'var(--accent-lemon-soft)' : 'var(--bg-well)';
     badge.style.color = isTwoStar ? 'var(--ink-primary)' : 'var(--ink-secondary)';
   }
-  if (synGrp) synGrp.classList.toggle('hidden', isTwoStar);
+  if (synGrp) synGrp.classList.remove('hidden');
   if (helperRow) {
     const hasZh = Boolean(zhSlot && zhSlot.children && zhSlot.children.length > 0);
-    helperRow.classList.toggle('hidden', isTwoStar && !hasZh);
+    helperRow.classList.remove('hidden');
   }
 }
 
@@ -3025,5 +3025,5 @@ function setTierDiffMode(mode) {
     markAuditSystemFill(editor.value);
     updateLineNumbers();
   }
-  showToast(targetMode === 2 ? '已切換至 ★★ 難度二星（空白挑戰，僅保留中文字快捷按鈕）' : '已切換至 ★ 難度一星（引導填空）');
+  showToast(targetMode === 2 ? '已切換至 ★★ 難度二星（空白編程框）' : '已切換至 ★ 難度一星');
 }

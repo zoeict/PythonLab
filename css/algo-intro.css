@@ -1,6 +1,6 @@
 /* ============================================================
-   PYTHON LAB — SOFT-ROUNDED 3D ISOMETRIC CONCEPT VISUALIZER
-   Inherits host Monex x CyberAgent DX theme tokens (Light & Dark)
+   PYTHON LAB v9.16 — SOFT-ROUNDED 3D ISOMETRIC CONCEPT VISUALIZER
+   Auto-Fit Framing + Fullscreen Theatre Mode + Clear Callout HUD
    ============================================================ */
 
 .algo-intro-wrap {
@@ -60,6 +60,38 @@ html[data-theme="dark"] .algo-intro-wrap {
   --ai-block-done-right: #0B231B;
   --ai-grid-dot: rgba(255, 255, 255, 0.065);
   --ai-idx-text: #C8CCD3;
+}
+
+/* Fullscreen Theatre Mode (solves small/cramped display inside sidebar layouts) */
+.algo-intro-wrap.is-fullscreen {
+  position: fixed;
+  inset: 16px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+  border: 1.5px solid var(--hairline-strong);
+}
+
+.algo-intro-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(10, 12, 16, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.algo-intro-wrap.is-fullscreen .algo-intro-body {
+  flex: 1;
+  overflow-y: auto;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 0.9fr);
+  padding: 18px 22px 22px;
+}
+
+.algo-intro-wrap.is-fullscreen .algo-intro-canvas-box {
+  min-height: 440px;
+  aspect-ratio: 16 / 9.4;
 }
 
 /* Header Bar */
@@ -164,13 +196,13 @@ html[data-theme="dark"] .algo-intro-wrap {
   color: var(--ai-primary-ink);
 }
 
-/* Collapsible Body */
+/* Collapsible Body — Generous Stage Proportions */
 .algo-intro-body {
-  padding: 14px 16px 16px;
+  padding: 16px;
   background: var(--bg-canvas);
   display: grid;
-  grid-template-columns: minmax(0, 1.42fr) minmax(300px, 0.98fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.58fr) minmax(290px, 0.88fr);
+  gap: 16px;
   align-items: start;
 }
 
@@ -178,7 +210,7 @@ html[data-theme="dark"] .algo-intro-wrap {
   display: none;
 }
 
-/* Left Column: Soft-Rounded 3D Stage + Timeline */
+/* Left Column: Bigger Soft-Rounded 3D Stage + Timeline */
 .algo-intro-stage-col {
   display: flex;
   flex-direction: column;
@@ -189,8 +221,8 @@ html[data-theme="dark"] .algo-intro-wrap {
 .algo-intro-canvas-box {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9.2;
-  min-height: 290px;
+  aspect-ratio: 16 / 10;
+  min-height: 360px;
   background-color: var(--bg-card);
   background-image: radial-gradient(var(--ai-grid-dot) 1.25px, transparent 1.25px);
   background-size: 20px 20px;
@@ -206,19 +238,56 @@ html[data-theme="dark"] .algo-intro-wrap {
   display: block;
 }
 
-.algo-intro-canvas-pill {
+/* Clear In-Canvas Floating Explanation Window (like Demo 1) */
+.algo-intro-hud-card {
   position: absolute;
   top: 12px;
   left: 12px;
+  max-width: min(360px, calc(100% - 24px));
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 14px;
+  padding: 8px 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.algo-intro-hud-card.is-pop {
+  transform: translateY(-2px);
+}
+
+.algo-intro-hud-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+
+.algo-intro-hud-badge {
   font-family: var(--font-code);
-  font-size: 11px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ai-primary);
+  color: var(--ai-primary-ink);
+  letter-spacing: 0.04em;
+}
+
+.algo-intro-hud-formula {
+  font-family: var(--font-code);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.algo-intro-hud-msg {
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink-secondary);
-  background: var(--bg-glass-strong);
-  border: 1px solid var(--hairline);
-  padding: 4px 10px;
-  border-radius: 999px;
-  backdrop-filter: blur(8px);
+  line-height: 1.45;
 }
 
 .algo-intro-legend {
@@ -378,7 +447,7 @@ html[data-theme="dark"] .algo-intro-wrap {
 }
 
 .algo-intro-step-title {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--ink-primary);
   margin: 0 0 6px;
@@ -614,12 +683,13 @@ html[data-theme="dark"] .algo-intro-nav-next:hover {
   flex-shrink: 0;
 }
 
-@media (max-width: 1024px) {
+/* Stack vertically earlier inside narrower sidebar columns so the 3D stage stays big & clear */
+@media (max-width: 1180px) {
   .algo-intro-body {
     grid-template-columns: 1fr;
   }
   .algo-intro-canvas-box {
-    min-height: 250px;
+    min-height: 320px;
   }
 }
 
@@ -630,10 +700,14 @@ html[data-theme="dark"] .algo-intro-nav-next:hover {
   .algo-intro-body {
     padding: 10px 12px 12px;
   }
-  .algo-intro-subtitle {
-    display: none;
-  }
+  .algo-intro-subtitle,
   .algo-intro-legend {
     display: none;
+  }
+  .algo-intro-canvas-box {
+    min-height: 270px;
+  }
+  .algo-intro-wrap.is-fullscreen {
+    inset: 6px;
   }
 }

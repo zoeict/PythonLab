@@ -1090,6 +1090,7 @@ function renderPractice() {
   [lockedPanel, codingEl, dqEl, drEl, mcqEl].forEach((el) => el?.classList.add('hidden'));
 
   if (!activeQ) {
+    if (window.AlgoIntroEngine) window.AlgoIntroEngine.hide();
     lockedPanel.classList.remove('hidden');
     document.getElementById('lockedTitle').textContent = state.student ? '暫無題目' : '請先登入學校 Google 帳戶';
     document.getElementById('lockedDesc').textContent = state.student ? '請於左側目錄選擇課題。' : '點擊右上角「登入」即可開始練習並同步進度。';
@@ -1097,10 +1098,15 @@ function renderPractice() {
   }
 
   if (state.tab === 'graded' && !isChapterUnlocked(activeQ.ch)) {
+    if (window.AlgoIntroEngine) window.AlgoIntroEngine.hide();
     lockedPanel.classList.remove('hidden');
     document.getElementById('lockedTitle').textContent = '課題尚未解鎖';
     document.getElementById('lockedDesc').textContent = '請先完成上一課全部題目，或由老師於「老師工具」開放下學期。';
     return;
+  }
+
+  if (window.AlgoIntroEngine) {
+    window.AlgoIntroEngine.mountForChapter(activeQ.ch);
   }
 
   if (state.tab === 'extra') {

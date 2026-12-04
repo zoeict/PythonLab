@@ -1,14 +1,17 @@
-const CACHE_NAME = 'python-lab-t1-v9-14';
-const ASSET_VER = '?v=9.14-t1';
+const CACHE_NAME = 'python-lab-t1-v9-15';
+const ASSET_VER = '?v=9.15-t1';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './css/styles.css' + ASSET_VER,
+  './css/algo-intro.css' + ASSET_VER,
   './js/config.js' + ASSET_VER,
   './js/api.js' + ASSET_VER,
   './js/pyodide-engine.js' + ASSET_VER,
   './js/fx-crystal-badge.js' + ASSET_VER,
   './js/mascot-oei.js' + ASSET_VER,
+  './js/algo-intro-data.js' + ASSET_VER,
+  './js/algo-intro-engine.js' + ASSET_VER,
   './js/ui-app.js' + ASSET_VER,
   './js/data-curriculum.js' + ASSET_VER,
   './js/data-practice.js' + ASSET_VER,

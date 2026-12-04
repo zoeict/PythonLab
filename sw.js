@@ -1,5 +1,5 @@
-const CACHE_NAME = 'python-lab-t1-v9-12';
-const ASSET_VER = '?v=9.12-t1';
+const CACHE_NAME = 'python-lab-t1-v9-14';
+const ASSET_VER = '?v=9.14-t1';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -52,7 +52,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      // v9.13：只刪除本學期舊版快取，避免上下學期網站互相刪除對方的離線檔案
+      Promise.all(keys.filter((k) => k.startsWith('python-lab-t1-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

@@ -277,9 +277,10 @@
     }
 
     stage.classList.add('is-visible');
-    const dur = (typeof overrideDuration === 'number' && overrideDuration >= 0)
+    let dur = (typeof overrideDuration === 'number' && overrideDuration >= 0)
       ? overrideDuration
       : (cfg.duration || 3800);
+    if (window.innerWidth < 768 && (dur === 0 || dur > 3000)) dur = 3000; // v9.13：手機上較快收起，避免遮住按鈕
     if (dur > 0) {
       hideTimer = setTimeout(hide, dur);
     }
@@ -314,7 +315,10 @@
     if (!enabled || isModalGifVisible()) return false;
     const onPracticeTab = (typeof state !== 'undefined' && state && state.tab && state.tab !== 'home');
     const loginOpen = !document.getElementById('loginModal')?.classList.contains('hidden');
-    return onPracticeTab && !loginOpen;
+    // v9.13：手機上同學正在打字（鍵盤彈出）時唔好彈出吉祥物遮住編程框
+    const ae = document.activeElement;
+    const typingOnPhone = window.innerWidth < 768 && ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT');
+    return onPracticeTab && !loginOpen && !typingOnPhone;
   }
 
   function startIdleWatch() {

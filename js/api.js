@@ -48,6 +48,7 @@ function captureSilentAuditSnapshot(submittedText) {
 }
 
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && typeof maybeRefreshAppConfig === 'function') maybeRefreshAppConfig();
   if (document.hidden) {
     state.hiddenAt = Date.now();
   } else if (state.hiddenAt) {
@@ -293,6 +294,11 @@ async function loadCloudProgressByEmail(email) {
   try {
     const res = await callCloudGrader({ action: 'load_progress', idToken, targetEmail: email });
     if (res && (res.status === 'success' || res.status === 'ok' || res.ok) && res.progress) {
+      // v9.13：改用後端簽發的 2 小時登入憑證（Google 憑證只有 1 小時效期）
+      if (res.sessionToken) {
+        try { sessionStorage.setItem('hkdse_py_id_token', res.sessionToken); } catch (e) {}
+        if (state.student) state.student.idToken = res.sessionToken;
+      }
       const p = res.progress;
       state.xp = Number(p.xp || 0);
       state.penalty = Number(p.penalty || 0);
@@ -343,10 +349,30 @@ async function fetchTeacherAnswer(kind, id) {
   return res;
 }
 
+let _lastAppConfigAt = 0;
+function maybeRefreshAppConfig() {
+  if (Date.now() - _lastAppConfigAt > 5 * 60 * 1000) fetchAppConfig();
+}
+
 async function fetchAppConfig() {
+  _lastAppConfigAt = Date.now();
   const prevOpen = Boolean(state.term2OpenByTeacher);
   const res = await callCloudGrader({ action: 'getAppConfig' });
   if (res && res.status === 'ok') {
+    // v9.13：老師按「清除題庫快取」後題庫版本會改變，已開住網頁的學生自動重新載入題目
+    if (res.bankVersion) {
+      const verKey = 'pl_t1_bank_ver';
+      let prevVer = '';
+      try { prevVer = localStorage.getItem(verKey) || ''; } catch (e) {}
+      if (prevVer !== res.bankVersion) {
+        try { localStorage.setItem(verKey, res.bankVersion); } catch (e) {}
+        if (prevVer) {
+          const loadedMods = ['quest', 'textbook', 'practice'].filter((m) => _v7LoadedModules[m]);
+          resetLoadedModulesCache();
+          if (state.student) loadedMods.forEach((m) => ensureModuleQuestionsLoaded(m, true, true));
+        }
+      }
+    }
     const nextOpen = Boolean(res.term2Unlocked);
     state.term2OpenByTeacher = nextOpen;
     const sw = document.getElementById('sw-unlockTerm2');

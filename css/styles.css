@@ -1929,3 +1929,32 @@ html[data-theme="dark"] .kpi-tile.is-primary {
   max-width: 100%;
   height: auto;
 }
+
+
+/* ============================================================
+   v9.13 UI FIXES
+   ============================================================ */
+/* 題號列：切換分頁後舊的題號列未被隱藏（自訂 display 蓋過了 .hidden） */
+.q-chip-row.hidden, .q-range-tabs.hidden { display: none !important; }
+
+/* 行號欄出錯行標示 */
+.ln-err { background: #e5484d; color: #ffffff; font-weight: 700; border-radius: 4px; padding: 0 3px; }
+
+/* 細螢幕手機：首頁按鈕可換行，避免整頁可左右捲動 */
+@media (max-width: 430px) {
+  .home-hero-btns { flex-wrap: wrap !important; }
+  .home-welcome-mascot { width: 76px; height: 76px; }
+}
+
+/* 手機底部導覽：5 個分頁在 360px 闊的手機亦放得落 */
+nav[aria-label="手機導覽"] .nav-tab { min-width: 0; padding-left: 0 !important; padding-right: 0 !important; }
+@media (max-width: 380px) {
+  nav[aria-label="手機導覽"] .nav-tab { font-size: 11px !important; letter-spacing: -0.02em; }
+}
+
+/* 手機上吉祥物縮細，減少遮擋編程框及按鈕 */
+@media (max-width: 767px) {
+  .oei-figure-wrap { width: 68px; height: 66px; }
+  .oei-sprite { width: 64px; height: 64px; }
+  .oei-bubble { max-width: 180px; font-size: 11.5px; }
+}

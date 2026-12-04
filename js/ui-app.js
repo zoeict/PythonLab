@@ -1,18 +1,12 @@
 
 // --- Clean, Short Chinese-Only Catalog Titles (Zero English Supplements) ---
 function shortenCatalogTitle(raw) {
+  // v9.13：只刪括號內的補充說明，保留 for、while、//、% 等關鍵字（原本會被刪走，例如「整除 與餘數 ：」）
   let s = String(raw || '').trim();
   if (!s) return '';
-  // Remove parentheticals containing English letters (e.g. （temp 暫存原則）, (Parallel Lists), (In-place Reverse))
-  s = s.replace(/[（(][^）)]*[A-Za-z][^）)]*[）)]/g, '');
-  // Remove standalone English/operator tokens and leftover colons/slashes
-  s = s.replace(/\b[A-Za-z][A-Za-z0-9_.+-]*\b/g, '');
-  s = s.replace(/\/\/|%|==|!=|<=|>=|\.\.\./g, '');
-  s = s.replace(/[：:]\s*$/g, '').replace(/^\s*[：:·\-—]+/g, '');
-  s = s.replace(/\s*[（(]\s*[）)]\s*/g, '');
-  s = s.replace(/\s{2,}/g, ' ').replace(/\s*與\s*$/g, '').replace(/^與\s*/g, '').trim();
-  // Trim overly long titles concisely
-  if (s.length > 15) s = s.slice(0, 15);
+  s = s.replace(/\s*[（(][^）)]*[）)]\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  s = s.replace(/^[：:·\-—\s]+|[：:\s]+$/g, '');
+  if (s.length > 20) s = s.slice(0, 20) + '…';
   return s || String(raw || '').trim();
 }
 
@@ -768,6 +762,7 @@ async function switchTab(tabName) {
   document.body.dataset.tab = tabName; // v9.12 fix: 原本喺改 tab 之前設定，會落後一個分頁
   state.filter = 'all';
   state.drawerSearch = ''; // v9.12 fix: 避免上一個分頁的搜尋字眼殘留
+  if (typeof maybeRefreshAppConfig === 'function') maybeRefreshAppConfig();
 
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     const key = btn.dataset.nav || btn.dataset.mnav;
@@ -890,6 +885,7 @@ function setFilter(f) {
 }
 
 function selectQuestion(id, manual = true) {
+  _editorErrLine = 0;
   if (manual) state.userPicked[state.tab] = true;
   state.activeId[state.tab] = id;
   state.lastPasteBlocked = false;
@@ -1270,7 +1266,26 @@ function updateLineNumbers() {
     saveDraft(state.tab, q.id, editor.value);
   }
   const lines = Math.max(1, editor.value.split('\n').length);
-  gutter.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+  gutter.innerHTML = Array.from({ length: lines }, (_, i) => (i + 1 === _editorErrLine ? `<span class="ln-err">${i + 1}</span>` : String(i + 1))).join('<br>');
+}
+
+// v9.13：出錯時喺行號欄用紅色標示出錯行；同學一改程式就會自動清除
+let _editorErrLine = 0;
+function markEditorErrorLine(text) {
+  const m = String(text || '').match(/第\s*(\d+)\s*行/);
+  _editorErrLine = m ? Number(m[1]) : 0;
+  updateLineNumbers();
+}
+
+// v9.13：搵出仲未填寫的「填答案」空位（避免交咗未完成的程式而被扣分）
+function findBlankPlaceholderLine(code) {
+  const lines = String(code || '').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    // 只攔截「程式碼後面仲跟住 #___填答案___」的行（例如 total =  #___填答案___）；
+    // 整行都係註解的提示行唔會攔截，同學可以喺下一行自行補寫
+    if (/^\s*[^#\s][^#]*#.*填答案/.test(lines[i])) return i + 1;
+  }
+  return 0;
 }
 
 
@@ -1282,16 +1297,61 @@ function insertZhChip(idx) {
   }
 }
 
+// v9.13：用瀏覽器原生插入，令 Ctrl+Z／Cmd+Z 可以復原 Tab、Enter 縮排及中文字快捷鍵
+function editorInsertText(el, text) {
+  const s = el.selectionStart || 0;
+  const e = el.selectionEnd || 0;
+  let ok = false;
+  try {
+    if (typeof _silentAudit !== 'undefined') _silentAudit._ignoreInputUntil = Date.now() + 250;
+    ok = document.queryCommandSupported && document.queryCommandSupported('insertText') && document.execCommand('insertText', false, text);
+  } catch (err) { ok = false; }
+  if (!ok) {
+    el.value = el.value.slice(0, s) + text + el.value.slice(e);
+    el.selectionStart = el.selectionEnd = s + text.length;
+  }
+}
+
+// Shift+Tab：將所選各行（或目前一行）向左移 4 格
+function editorOutdent(el) {
+  const v = el.value;
+  const s = el.selectionStart || 0;
+  const e = el.selectionEnd || s;
+  const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+  let lineEnd = v.indexOf('\n', e > s && v[e - 1] === '\n' ? e - 1 : e);
+  if (lineEnd === -1) lineEnd = v.length;
+  const block = v.slice(lineStart, lineEnd);
+  const out = block.split('\n').map((ln) => ln.replace(/^( {1,4}|\t)/, '')).join('\n');
+  if (out === block) return;
+  el.setSelectionRange(lineStart, lineEnd);
+  editorInsertText(el, out);
+  el.setSelectionRange(lineStart, lineStart + out.length);
+  markAuditSystemFill(el.value);
+  updateLineNumbers();
+}
+
+// Backspace：游標前全是空格時，一次刪除一級縮排（4 格）
+function editorSmartBackspace(el) {
+  const s = el.selectionStart || 0;
+  if (s !== el.selectionEnd || s === 0) return false;
+  const v = el.value;
+  const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+  const before = v.slice(lineStart, s);
+  if (!before.length || /[^ ]/.test(before)) return false;
+  const cut = before.length % 4 === 0 ? 4 : before.length % 4;
+  el.setSelectionRange(s - cut, s);
+  editorInsertText(el, '');
+  markAuditSystemFill(el.value);
+  return true;
+}
+
 function insertCode(str) {
   const editor = document.getElementById('codeEditor');
   if (!editor) return;
-  const s = editor.selectionStart || 0;
-  const e = editor.selectionEnd || 0;
-  editor.value = editor.value.slice(0, s) + str + editor.value.slice(e);
+  editor.focus();
+  editorInsertText(editor, str);
   _silentAudit.keystrokes += Math.max(1, String(str || '').length);
   markAuditSystemFill(editor.value);
-  editor.focus();
-  editor.selectionStart = editor.selectionEnd = s + str.length;
   updateLineNumbers();
 }
 
@@ -1472,6 +1532,15 @@ function renderDryRunTable() {
 }
 
 // --- Run & Submit ---
+// v9.13：手機／iPad 直向時，執行後自動捲動到「執行輸出」
+function revealOutputOnMobile(el) {
+  try {
+    if (!el || window.innerWidth >= 1024) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight - 80) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (e) {}
+}
+
 async function runCode(isSubmit) {
   const q = getActiveQuestion();
   if (!q) return;
@@ -1496,6 +1565,17 @@ async function runCode(isSubmit) {
     return;
   }
 
+  const blankLn = findBlankPlaceholderLine(code);
+  if (blankLn) {
+    outEl.textContent = `第 ${blankLn} 行仲有「填答案」空位未完成。\n請先把該行的 #_____填答案_____ 換成你的程式碼，再${isSubmit ? '提交' : '執行'}。`;
+    setBadge('未完成', 'err');
+    markEditorErrorLine(`第 ${blankLn} 行`);
+    playError();
+    if (window.MascotOEI) window.MascotOEI.react('alert', `第 ${blankLn} 行仲未填好呀！`);
+    revealOutputOnMobile(outEl);
+    return;
+  }
+
   // Ensure Pyodide is initialized before AST & execution
   if (!state.pyodide) {
     outEl.textContent = '首次載入 Python 3 引擎中，請稍候數秒...';
@@ -1507,8 +1587,10 @@ async function runCode(isSubmit) {
   if (astRes.syntax_error) {
     outEl.textContent = formatBilingualPyError(astRes.syntax_error);
     setBadge('語法錯誤', 'err');
+    markEditorErrorLine(astRes.syntax_error);
     playError();
-    if (window.MascotOEI) window.MascotOEI.react('ast_warn');
+    if (window.MascotOEI) window.MascotOEI.react('alert', '有語法錯誤！睇下紅色標示嗰一行。');
+    revealOutputOnMobile(outEl);
     return;
   }
   if (astRes.issues.length > 0) {
@@ -1526,6 +1608,8 @@ async function runCode(isSubmit) {
     const res = await runPythonCode(code, stdinVal, isTb ? '' : (q.checkFile || ''));
     outEl.textContent = res.ok ? (res.output || '（執行成功，無輸出）') : `執行錯誤：\n${formatBilingualPyError(res.error)}`;
     setBadge(res.ok ? '執行完成' : '執行錯誤', res.ok ? 'info' : 'err');
+    markEditorErrorLine(res.ok ? '' : res.error);
+    revealOutputOnMobile(outEl);
     if (isTb) {
       document.getElementById('diffActual').textContent = res.ok ? res.output : res.error;
     }
@@ -1574,7 +1658,7 @@ async function runCode(isSubmit) {
         ability: q.concept || '',
         progressPct: tbAll.length ? Math.round((tbDoneNow / tbAll.length) * 100) + '%' : ''
       },
-      code: code.slice(0, 1500),
+      code: code.slice(0, 20000), // v9.14：伺服器會重新執行完整程式碼
       output: res.ok ? res.output : '',
       hasError: !res.ok
     });
@@ -1588,6 +1672,8 @@ async function runCode(isSubmit) {
       refreshPracticeBadgesOnly();
       return;
     }
+    markEditorErrorLine(res.ok ? '' : res.error);
+    revealOutputOnMobile(outEl);
     if (!cloudRes || cloudRes.status !== 'ok') {
       setBadge('連線異常', 'err');
       outEl.textContent = (cloudRes && cloudRes.message) || '雲端批改失敗，請稍後再試。';
@@ -1606,7 +1692,11 @@ async function runCode(isSubmit) {
       if (window.MascotOEI) window.MascotOEI.react('pass');
       refreshPracticeBadgesOnly();
     } else {
-      setBadge('輸出未符合', 'err');
+      setBadge(cloudRes.hardcoded ? '直接輸出答案' : '輸出未符合', 'err');
+      if (cloudRes.hardcoded) outEl.textContent = cloudRes.message;
+      else if (cloudRes.actual !== undefined && cloudRes.actual !== '' && cloudRes.actual !== (res.ok ? res.output : res.error)) {
+        document.getElementById('diffActual').textContent = cloudRes.actual;
+      }
       if (cloudRes.message) showToast(cloudRes.message, true);
       playError();
       if (window.MascotOEI) window.MascotOEI.react('wrong');
@@ -1630,7 +1720,7 @@ async function runCode(isSubmit) {
       tier: q.typeLabel || '',
       attempts: state.attempts[q.id] || 1,
       aiFlags: flags,
-      code: code.slice(0, 1500),
+      code: code.slice(0, 20000), // v9.14：伺服器會重新執行完整程式碼
       outputs,
       errors
     });
@@ -1645,6 +1735,16 @@ async function runCode(isSubmit) {
       if (cloudRes && cloudRes.status === 'ok' && cloudRes.passed) handleGradedLessonClearCheck(q, beforeCleared);
       return;
     }
+    const srvErr = (cloudRes && Array.isArray(cloudRes.details)) ? (cloudRes.details.find((x) => x.err) || {}).actual : '';
+    markEditorErrorLine(srvErr || errors.find(Boolean) || '');
+    if (cloudRes && cloudRes.hardcoded) {
+      outEl.textContent = cloudRes.message || '請用程式計算出結果，唔好直接 print 答案。';
+      setBadge('直接輸出答案', 'err');
+      playError();
+      if (window.MascotOEI) window.MascotOEI.react('alert', '要用程式計出答案呀，唔好直接 print！');
+      return;
+    }
+    revealOutputOnMobile(outEl);
     if (!cloudRes || cloudRes.status !== 'ok') {
       setBadge('連線異常', 'err');
       outEl.textContent = (cloudRes && cloudRes.message) || '雲端批改失敗';
@@ -1656,7 +1756,7 @@ async function runCode(isSubmit) {
       const tObj = tests[(d.idx || 1) - 1] || {};
       const rawIn = String(tObj.stdin || '').trim();
       const inDisp = rawIn ? rawIn.split('\n').join(' , ') : '（無輸入）';
-      const hasErr = Boolean(errors[(d.idx || 1) - 1]);
+      const hasErr = d.err !== undefined ? Boolean(d.err) : Boolean(errors[(d.idx || 1) - 1]);
       const actDisp = hasErr ? formatBilingualPyError(d.actual) : (d.actual || '（無輸出）');
       return `測試 #${d.idx}: ${d.ok ? 'PASS ✓' : 'FAIL ✗'}\n  測試輸入: ${inDisp}\n  實際輸出: ${actDisp}`;
     }).join('\n\n');
@@ -2337,18 +2437,23 @@ function bindSecurityAndErgonomics() {
         }
         if (e.key === 'Tab') {
           e.preventDefault();
-          insertCode('    ');
+          if (e.shiftKey) { editorOutdent(el); } else { insertCode('    '); }
+          return;
+        }
+        if (e.key === 'Backspace' && editorSmartBackspace(el)) {
+          e.preventDefault();
+          _silentAudit.keystrokes += 1;
+          updateLineNumbers();
           return;
         }
         if (e.key === 'Enter') {
           const s = el.selectionStart || 0;
           const lineStart = el.value.lastIndexOf('\n', s - 1) + 1;
           const curLine = el.value.slice(lineStart, s);
-          const indent = (curLine.match(/^\s*/) || [''])[0];
+          const indent = (curLine.match(/^[ \t]*/) || [''])[0];
           const extra = curLine.trimEnd().endsWith(':') ? '    ' : '';
           e.preventDefault();
-          el.value = el.value.slice(0, s) + '\n' + indent + extra + el.value.slice(el.selectionEnd || s);
-          el.selectionStart = el.selectionEnd = s + 1 + indent.length + extra.length;
+          editorInsertText(el, '\n' + indent + extra);
           _silentAudit.keystrokes += 1;
           markAuditSystemFill(el.value);
           updateLineNumbers();
@@ -2387,6 +2492,7 @@ function bindSecurityAndErgonomics() {
     });
 
     el.addEventListener('input', (e) => {
+      if (id === 'codeEditor' && _editorErrLine) { _editorErrLine = 0; updateLineNumbers(); }
       const curLen = (el.value || '').length;
       const delta = curLen - _silentAudit.lastLen;
       if (Date.now() > _silentAudit._ignoreInputUntil) {
@@ -2497,18 +2603,22 @@ function initSandboxView() {
       }
       if (e.key === 'Tab') {
         e.preventDefault();
-        insertSandboxCode('    ');
+        if (e.shiftKey) { editorOutdent(ed); onSandboxEditorInput(); } else { insertSandboxCode('    '); }
+        return;
+      }
+      if (e.key === 'Backspace' && editorSmartBackspace(ed)) {
+        e.preventDefault();
+        onSandboxEditorInput();
         return;
       }
       if (e.key === 'Enter') {
         const s = ed.selectionStart || 0;
         const lineStart = ed.value.lastIndexOf('\n', s - 1) + 1;
         const curLine = ed.value.slice(lineStart, s);
-        const indent = (curLine.match(/^\s*/) || [''])[0];
+        const indent = (curLine.match(/^[ \t]*/) || [''])[0];
         const extra = curLine.trimEnd().endsWith(':') ? '    ' : '';
         e.preventDefault();
-        ed.value = ed.value.slice(0, s) + '\n' + indent + extra + ed.value.slice(ed.selectionEnd || s);
-        ed.selectionStart = ed.selectionEnd = s + 1 + indent.length + extra.length;
+        editorInsertText(ed, '\n' + indent + extra);
         onSandboxEditorInput();
       }
     });

@@ -1203,9 +1203,11 @@ async function renderCodingWorkbench(q) {
     }
   } else {
     ansBadge.classList.add('hidden');
+    const effStarter = getEffectiveStarter(q);
     const draft = loadDraft(state.tab, q.id);
+    const hasRealDraft = (draft !== null && draft !== undefined && (String(draft).trim().length > 0 || !effStarter));
     const passedCode = (passed && state.passedCode[q.id]) ? state.passedCode[q.id] : null;
-    editor.value = draft !== null ? draft : (passedCode !== null ? passedCode : (q.starter || ''));
+    editor.value = hasRealDraft ? draft : (passedCode !== null ? passedCode : effStarter);
     markAuditSystemFill(editor.value, true);
   }
   updateLineNumbers();
@@ -1234,7 +1236,7 @@ async function renderCodingWorkbench(q) {
 }
 
 function updateLineNumbers() {
-  try { const _q = getActiveQuestion(); const _ed = document.getElementById('codeEditor'); if (_q && _ed) { pushEditorHistory(_q.id, _ed.value); localStorage.setItem('pl_t1_draft_' + _q.id, _ed.value); } } catch (e) {}
+  try { const _q = getActiveQuestion(); const _ed = document.getElementById('codeEditor'); if (_q && _ed) { pushEditorHistory(_q.id, _ed.value); if (_ed.value && _ed.value.trim()) localStorage.setItem('pl_t1_draft_' + _q.id, _ed.value); } } catch (e) {}
   const editor = document.getElementById('codeEditor');
   const gutter = document.getElementById('lineNumbers');
   if (!editor || !gutter) return;
@@ -3018,7 +3020,8 @@ function setTierDiffMode(mode) {
   if (editor) {
     let savedModeDraft = null;
     try { savedModeDraft = localStorage.getItem('pl_t1_draft_' + q.id + '_d' + targetMode); } catch (e) {}
-    editor.value = (savedModeDraft !== null) ? savedModeDraft : getEffectiveStarter(q);
+    const effS = getEffectiveStarter(q);
+    editor.value = (savedModeDraft !== null && (String(savedModeDraft).trim().length > 0 || !effS)) ? savedModeDraft : effS;
     markAuditSystemFill(editor.value);
     updateLineNumbers();
   }

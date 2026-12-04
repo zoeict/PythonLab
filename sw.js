@@ -1,5 +1,5 @@
-const CACHE_NAME = 'python-lab-t1-v9-16';
-const ASSET_VER = '?v=9.16-t1';
+const CACHE_NAME = 'python-lab-t1-v9-17';
+const ASSET_VER = '?v=9.17-t1';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -884,7 +884,18 @@ function setFilter(f) {
   renderPractice();
 }
 
+window.openLessonAnimTab = function() {
+  state.showLessonAnim = true;
+  renderPractice();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+window.closeLessonAnimTab = function() {
+  state.showLessonAnim = false;
+  renderPractice();
+};
+
 function selectQuestion(id, manual = true) {
+  state.showLessonAnim = false;
   _editorErrLine = 0;
   if (manual) state.userPicked[state.tab] = true;
   state.activeId[state.tab] = id;
@@ -1000,8 +1011,14 @@ function renderSegmentedQuestionNav(list, activeId, autoSyncPage = true) {
     rangeEl?.classList.add('hidden');
     row2El.classList.add('hidden');
     inlineEl.classList.remove('hidden');
+    const chKey = list[0] ? String(list[0].ch) : '';
+    const hasAnim = typeof window.ALGO_INTRO_LESSONS !== 'undefined' && !!window.ALGO_INTRO_LESSONS[chKey];
+    const animLocked = list[0] ? !isChapterUnlocked(list[0].ch) : false;
+    const animChip = hasAnim
+      ? `<button type="button" title="本課互動動畫教學" class="q-num-chip algo-anim-tab-chip${state.showLessonAnim ? ' is-active' : ''}${animLocked ? ' is-locked' : ''}" onclick="openLessonAnimTab()">▶ 動畫教學</button>`
+      : '';
     inlineEl.innerHTML = list.map((q, idx) => {
-      const isAct = q.id === activeId;
+      const isAct = !state.showLessonAnim && q.id === activeId;
       const passed = isItemPassed(q);
       const locked = !isChapterUnlocked(q.ch);
       const cls = ['q-num-chip'];
@@ -1010,7 +1027,7 @@ function renderSegmentedQuestionNav(list, activeId, autoSyncPage = true) {
       else if (passed) cls.push('is-passed');
       const numLabel = String(idx + 1);
       return `<button type="button" title="${escapeHtml(q.id)}" class="${cls.join(' ')}" data-qid="${escapeHtml(q.id)}" onclick="selectQuestion(this.dataset.qid, true)">${numLabel}${locked ? ' 🔒' : ''}</button>`;
-    }).join('');
+    }).join('') + animChip;
     return;
   }
 
@@ -1105,9 +1122,13 @@ function renderPractice() {
     return;
   }
 
-  if (window.AlgoIntroEngine) {
-    window.AlgoIntroEngine.mountForChapter(activeQ.ch);
+  if (state.tab === 'graded' && state.showLessonAnim) {
+    if (window.AlgoIntroEngine) {
+      window.AlgoIntroEngine.mountForChapter(activeQ.ch);
+    }
+    return;
   }
+  if (window.AlgoIntroEngine) window.AlgoIntroEngine.hide();
 
   if (state.tab === 'extra') {
     mcqEl.classList.remove('hidden');

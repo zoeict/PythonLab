@@ -1,100 +1,115 @@
 // =========================================================================
-// PYTHON LAB v9.16 — SOFT-ROUNDED 3D ISOMETRIC CONCEPT VISUALIZER ENGINE
-// Choreographed Staggered Hop Physics + Auto-Fit Camera + Clear HUD + Fullscreen
+// PYTHON LAB v9.17 — TACTILE 2.5D ROUNDED KEYCAP ANIMATION ENGINE
+// Clean Rounded Keycap Tiles (Zero Ugly Isometric Seams!) + Wheel Zoom / Drag Pan
+// + Speed Control (0.5x-2x) + Parabolic Hop Physics + Traveling Light Orbs
 // =========================================================================
 (function () {
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const COS30 = Math.cos(Math.PI / 6);
-  const SIN30 = 0.5;
 
   function svgEl(tag, attrs) {
     const el = document.createElementNS(SVG_NS, tag);
     if (attrs) {
-      for (const [k, v] of Object.entries(attrs)) {
-        el.setAttribute(k, String(v));
-      }
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
     }
     return el;
-  }
-
-  function roundedPolyPath(points, radius) {
-    const n = points.length;
-    if (n < 3) return '';
-    let d = '';
-    for (let i = 0; i < n; i++) {
-      const prev = points[(i - 1 + n) % n];
-      const curr = points[i];
-      const next = points[(i + 1) % n];
-      const v1x = prev.x - curr.x, v1y = prev.y - curr.y;
-      const v2x = next.x - curr.x, v2y = next.y - curr.y;
-      const l1 = Math.hypot(v1x, v1y) || 1;
-      const l2 = Math.hypot(v2x, v2y) || 1;
-      const r = Math.min(radius, l1 * 0.32, l2 * 0.32);
-      const p1x = curr.x + (v1x / l1) * r;
-      const p1y = curr.y + (v1y / l1) * r;
-      const p2x = curr.x + (v2x / l2) * r;
-      const p2y = curr.y + (v2y / l2) * r;
-      d += (i === 0 ? `M ${p1x.toFixed(1)} ${p1y.toFixed(1)} ` : `L ${p1x.toFixed(1)} ${p1y.toFixed(1)} `);
-      d += `Q ${curr.x.toFixed(1)} ${curr.y.toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)} `;
-    }
-    return d + 'Z';
   }
 
   function escapeHtml(str) {
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function highlightPython(raw) {
-    let code = raw, comment = '', inStr = null;
-    for (let i = 0; i < raw.length; i++) {
-      const c = raw[i];
-      if (!inStr && (c === '"' || c === "'")) inStr = c;
-      else if (inStr && c === inStr && raw[i - 1] !== '\\') inStr = null;
-      else if (!inStr && c === '#') { code = raw.slice(0, i); comment = raw.slice(i); break; }
+  // Single-pass safe Python syntax highlighter
+  function highlightPython(line) {
+    const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(def|return|if|elif|else|while|for|in|and|or|not|True|False|None|global|with|open|as|break)\b|\b(print|input|int|float|str|len|range|append|pop|insert|ord|chr|read|write|readline)\b|\b(\d+(?:\.\d+)?)\b/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(line)) !== null) {
+      if (m.index > last) out += escapeHtml(line.slice(last, m.index));
+      if (m[1]) out += `<span class="ai-cm">${escapeHtml(m[1])}</span>`;
+      else if (m[2]) out += `<span class="ai-str">${escapeHtml(m[2])}</span>`;
+      else if (m[3]) out += `<span class="ai-kw">${escapeHtml(m[3])}</span>`;
+      else if (m[4]) out += `<span class="ai-fn">${escapeHtml(m[4])}</span>`;
+      else if (m[5]) out += `<span class="ai-num">${escapeHtml(m[5])}</span>`;
+      last = re.lastIndex;
     }
-    let out = escapeHtml(code);
-    out = out.replace(/(&quot;[^&]*?&quot;|"[^"]*?"|'[^']*?')/g, '<span class="ai-str">$1</span>');
-    out = out.replace(/\b(def|return|if|elif|else|while|for|in|and|or|not|True|False|None|global|with|open|as|break)\b/g, '<span class="ai-kw">$1</span>');
-    out = out.replace(/\b(print|input|int|float|str|len|range|append|pop|insert|ord|chr|read|write|readline)\b/g, '<span class="ai-fn">$1</span>');
-    out = out.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="ai-num">$1</span>');
-    if (comment) out += `<span class="ai-cm">${escapeHtml(comment)}</span>`;
+    if (last < line.length) out += escapeHtml(line.slice(last));
     return out;
   }
 
-  function makeProjector(cfg) {
-    const unit = (cfg && cfg.unit) || 64;
-    const ox = (cfg && cfg.ox) || 210;
-    const oy = (cfg && cfg.oy) || 150;
-    return function iso(x, y, z) {
-      const zz = z || 0;
+  // Clean 2.5D Orthogonal-Elevation Coordinate Mapper (no distorted diamonds!)
+  // x -> horizontal slot, y -> row (for 2D matrix/branch), z -> vertical elevation/stack height
+  function makeMapper(lesson) {
+    const isStack = Boolean(lesson.stackBase);
+    const isMatrix = Boolean(lesson.matrixBase);
+    const cellW = isMatrix ? 96 : (isStack ? 130 : 104);
+    const cellH = isMatrix ? 86 : 92;
+    const zUnit = isStack ? 76 : 64;
+    return function map(x, y, z) {
       return {
-        x: ox + (x - y) * COS30 * unit,
-        y: oy + (x + y) * SIN30 * unit - zz * unit
+        x: 110 + x * cellW,
+        y: (isStack ? 300 : 210) + (y || 0) * cellH - (z || 0) * zUnit
       };
     };
   }
 
-  function getPaletteForState(blockState) {
+  function getKeycapPalette(blockState) {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     if (blockState === 'active') {
-      return { top: '#E6FF00', left: '#C7DC00', right: '#A8BA00', stroke: '#111111', text: '#111111' };
+      return { top: '#E6FF00', top2: '#D9F200', lip: '#A9BE00', stroke: '#111111', text: '#111111', subBg: '#111111', subText: '#E6FF00', glow: 'rgba(230,255,0,0.45)' };
     }
     if (blockState === 'shifted' || blockState === 'cyan') {
-      return { top: 'var(--ai-block-shifted-top)', left: 'var(--ai-block-shifted-left)', right: 'var(--ai-block-shifted-right)', stroke: isDark ? '#38BDF8' : '#0284C7', text: 'var(--ai-block-text)' };
+      return {
+        top: isDark ? '#163A46' : '#E0F9FD',
+        top2: isDark ? '#122F3A' : '#CCF4FB',
+        lip: isDark ? '#0B2028' : '#7ADDF0',
+        stroke: isDark ? '#3BE1F8' : '#08788C',
+        text: isDark ? '#F0FDFF' : '#032A33',
+        subBg: isDark ? '#0E2630' : '#08788C',
+        subText: '#FFFFFF'
+      };
     }
     if (blockState === 'done' || blockState === 'mint') {
-      return { top: 'var(--ai-block-done-top)', left: 'var(--ai-block-done-left)', right: 'var(--ai-block-done-right)', stroke: isDark ? '#34D399' : '#059669', text: 'var(--ai-block-text)' };
+      return {
+        top: isDark ? '#133B2E' : '#DCFCE7',
+        top2: isDark ? '#0E2E24' : '#BBF7D0',
+        lip: isDark ? '#092018' : '#6EE7B7',
+        stroke: isDark ? '#34D399' : '#047857',
+        text: isDark ? '#ECFDF5' : '#064E3B',
+        subBg: isDark ? '#0B261D' : '#047857',
+        subText: '#FFFFFF'
+      };
     }
     if (blockState === 'error' || blockState === 'limit') {
-      return { top: isDark ? '#5C2024' : '#FEE2E2', left: isDark ? '#45161A' : '#FECACA', right: isDark ? '#341013' : '#FCA5A5', stroke: isDark ? '#F87171' : '#DC2626', text: isDark ? '#FCA5A5' : '#991B1B' };
+      return {
+        top: isDark ? '#4C1D24' : '#FEE2E2',
+        top2: isDark ? '#3D151B' : '#FECACA',
+        lip: isDark ? '#2B0D12' : '#F87171',
+        stroke: isDark ? '#F87171' : '#DC2626',
+        text: isDark ? '#FECACA' : '#991B1B',
+        subBg: '#DC2626',
+        subText: '#FFFFFF'
+      };
     }
     if (blockState === 'ghost') {
-      return { top: isDark ? 'rgba(230,255,0,0.14)' : 'rgba(230,255,0,0.28)', left: isDark ? 'rgba(230,255,0,0.08)' : 'rgba(230,255,0,0.16)', right: isDark ? 'rgba(230,255,0,0.05)' : 'rgba(230,255,0,0.10)', stroke: isDark ? '#E6FF00' : '#4B5563', text: isDark ? '#E6FF00' : '#111111', dashed: true };
+      return {
+        top: isDark ? 'rgba(230,255,0,0.10)' : 'rgba(230,255,0,0.22)',
+        top2: isDark ? 'rgba(230,255,0,0.06)' : 'rgba(230,255,0,0.14)',
+        lip: 'none',
+        stroke: isDark ? '#E6FF00' : '#4B5563',
+        text: isDark ? '#E6FF00' : '#111111',
+        subBg: 'rgba(17,17,17,0.75)',
+        subText: '#FFFFFF',
+        dashed: true
+      };
     }
-    if (blockState === 'dimmed') {
-      return { top: 'var(--ai-block-top)', left: 'var(--ai-block-left)', right: 'var(--ai-block-right)', stroke: 'var(--hairline-strong)', text: 'var(--ink-muted)' };
-    }
-    return { top: 'var(--ai-block-top)', left: 'var(--ai-block-left)', right: 'var(--ai-block-right)', stroke: 'var(--ai-block-stroke)', text: 'var(--ai-block-text)' };
+    return {
+      top: 'var(--ai-tile-top)',
+      top2: 'var(--ai-tile-top2)',
+      lip: 'var(--ai-tile-lip)',
+      stroke: 'var(--ai-tile-border)',
+      text: 'var(--ai-tile-text)',
+      subBg: 'var(--ai-idx-bg)',
+      subText: 'var(--ai-idx-text)'
+    };
   }
 
   function createEngine() {
@@ -103,56 +118,64 @@
     let currentChapter = null;
     let currentLesson = null;
     let currentStepIdx = 0;
-    let isCollapsed = false;
+    let speed = 1;
     let isFullscreen = false;
-    let visitedChapters = new Set();
     let autoPlayTimer = null;
     let rafId = null;
-    let beatTimers = [];
     let pulsePhase = 0;
     let stepStartTime = 0;
+
+    // Camera Pan & Zoom state (in SVG user units)
+    let baseVB = { x: 0, y: 0, w: 800, h: 480 };
+    let camZoom = 1;
+    let camPanX = 0;
+    let camPanY = 0;
+    let isDragging = false;
+    let dragSX = 0, dragSY = 0, dragOX = 0, dragOY = 0;
 
     let liveBlocks = [];
     let currentSpec = null;
 
-    function getLessonsMap() {
-      return window.ALGO_INTRO_LESSONS || {};
-    }
-
-    function clearBeatTimers() {
-      beatTimers.forEach((t) => clearTimeout(t));
-      beatTimers = [];
-    }
+    function getLessonsMap() { return window.ALGO_INTRO_LESSONS || {}; }
+    function T(ms) { return Math.max(80, Math.round(ms / speed)); }
 
     function stopAutoPlay() {
-      if (autoPlayTimer) {
-        clearInterval(autoPlayTimer);
-        autoPlayTimer = null;
-      }
-      if (!mountEl) return;
-      const btn = mountEl.querySelector('[data-ai-autoplay]');
-      if (btn) {
-        btn.classList.remove('is-active');
-        btn.querySelector('span').textContent = '自動演示';
-      }
+      if (autoPlayTimer) { clearInterval(autoPlayTimer); autoPlayTimer = null; }
+      const btn = mountEl && mountEl.querySelector('[data-ai-autoplay]');
+      if (btn) { btn.classList.remove('is-active'); btn.querySelector('span').textContent = '自動演示'; }
     }
 
     function stopRaf() {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    }
+
+    function applyCamera() {
+      const svg = mountEl && mountEl.querySelector('.algo-intro-svg');
+      const zVal = mountEl && mountEl.querySelector('[data-ai-zval]');
+      if (!svg) return;
+      const w = baseVB.w / camZoom;
+      const h = baseVB.h / camZoom;
+      const cx = baseVB.x + baseVB.w / 2 - camPanX;
+      const cy = baseVB.y + baseVB.h / 2 - camPanY;
+      svg.setAttribute('viewBox', `${(cx - w / 2).toFixed(1)} ${(cy - h / 2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+      if (zVal) zVal.textContent = `${Math.round(camZoom * 100)}%`;
+    }
+
+    function resetCamera() {
+      camZoom = 1;
+      camPanX = 0;
+      camPanY = 0;
+      applyCamera();
     }
 
     function setFullscreen(flag) {
       isFullscreen = flag;
       const wrap = mountEl && mountEl.querySelector('#algoIntroWrap');
       const fsBtn = mountEl && mountEl.querySelector('[data-ai-fullscreen]');
-      if (isFullscreen && isCollapsed) setCollapsed(false);
       if (wrap) wrap.classList.toggle('is-fullscreen', isFullscreen);
       if (fsBtn) {
         fsBtn.classList.toggle('is-active', isFullscreen);
-        fsBtn.textContent = isFullscreen ? '退出全螢幕' : '放大全螢幕';
+        fsBtn.textContent = isFullscreen ? '退出全螢幕' : '全螢幕';
       }
       if (isFullscreen) {
         if (!backdropEl) {
@@ -165,7 +188,6 @@
         backdropEl.remove();
         backdropEl = null;
       }
-      if (currentLesson) renderScene(true);
     }
 
     function buildShell() {
@@ -173,34 +195,40 @@
         <div class="algo-intro-wrap" id="algoIntroWrap">
           <div class="algo-intro-bar">
             <div class="algo-intro-bar-left">
-              <span class="algo-intro-badge">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                3D 流程動畫
-              </span>
+              <span class="algo-intro-badge">動畫教學</span>
               <div class="algo-intro-title-group">
                 <h2 class="algo-intro-title" data-ai-title></h2>
                 <span class="algo-intro-subtitle" data-ai-subtitle></span>
               </div>
             </div>
             <div class="algo-intro-bar-actions">
-              <button type="button" class="algo-intro-btn" data-ai-replay title="重播本步動畫">重播本步</button>
-              <button type="button" class="algo-intro-btn" data-ai-autoplay title="自動播放本課步驟"><span>自動演示</span></button>
-              <button type="button" class="algo-intro-btn" data-ai-fullscreen title="放大全螢幕清晰檢視">放大全螢幕</button>
-              <button type="button" class="algo-intro-btn" data-ai-toggle>收合</button>
+              <div class="algo-speed-grp" data-ai-speed>
+                <button type="button" class="algo-speed-btn" data-spd="0.5">0.5x</button>
+                <button type="button" class="algo-speed-btn is-active" data-spd="1">1x</button>
+                <button type="button" class="algo-speed-btn" data-spd="1.5">1.5x</button>
+                <button type="button" class="algo-speed-btn" data-spd="2">2x</button>
+              </div>
+              <button type="button" class="algo-intro-btn" data-ai-replay>重播</button>
+              <button type="button" class="algo-intro-btn" data-ai-autoplay><span>自動演示</span></button>
+              <button type="button" class="algo-intro-btn" data-ai-fullscreen>全螢幕</button>
+              <button type="button" class="algo-intro-btn is-cta" data-ai-back-practice>返回練習題 →</button>
             </div>
           </div>
 
           <div class="algo-intro-body">
             <div class="algo-intro-stage-col">
-              <div class="algo-intro-canvas-box">
-                <svg class="algo-intro-svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="課題 3D 等距動畫">
+              <div class="algo-intro-canvas-box" data-ai-box>
+                <svg class="algo-intro-svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="課題互動教學動畫">
                   <defs>
-                    <pattern id="aiCapHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
-                      <rect width="8" height="8" fill="#DC2626" fill-opacity="0.16" />
+                    <pattern id="aiCapHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+                      <rect width="8" height="8" fill="#DC2626" fill-opacity="0.14" />
                       <line x1="0" y1="0" x2="0" y2="8" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" />
                     </pattern>
-                    <filter id="aiSoftShadow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="0.12" />
+                    <filter id="aiKeyShadow" x="-25%" y="-25%" width="150%" height="160%">
+                      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.11" />
+                    </filter>
+                    <filter id="aiActiveGlow" x="-30%" y="-30%" width="160%" height="170%">
+                      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#B8CC00" flood-opacity="0.38" />
                     </filter>
                   </defs>
                   <g data-layer="sceneRoot">
@@ -211,7 +239,6 @@
                   </g>
                 </svg>
 
-                <!-- Clear Floating HUD Callout Window inside the 3D Stage -->
                 <div class="algo-intro-hud-card" data-ai-hud>
                   <div class="algo-intro-hud-top">
                     <span class="algo-intro-hud-badge" data-ai-hud-badge></span>
@@ -220,16 +247,18 @@
                   <div class="algo-intro-hud-msg" data-ai-hud-msg></div>
                 </div>
 
-                <div class="algo-intro-legend">
-                  <span><i class="algo-intro-legend-dot" style="background:#E6FF00;border:1px solid #111;"></i>目前執行</span>
-                  <span><i class="algo-intro-legend-dot" style="background:var(--ai-cyan);"></i>追蹤／搬移</span>
-                  <span><i class="algo-intro-legend-dot" style="background:var(--ai-mint);"></i>完成／符合</span>
+                <div class="algo-intro-pan-hint">滾輪縮放 · 拖曳平移 · 雙擊適配</div>
+                <div class="algo-intro-zoom-bar">
+                  <button type="button" class="algo-z-btn" data-ai-zout title="縮小">−</button>
+                  <span class="algo-z-val" data-ai-zval>100%</span>
+                  <button type="button" class="algo-z-btn" data-ai-zin title="放大">+</button>
+                  <button type="button" class="algo-z-btn" data-ai-zfit title="重設視角">⊡</button>
                 </div>
               </div>
 
               <div class="algo-intro-timeline">
                 <div class="algo-intro-tl-head">
-                  <span class="algo-intro-tl-eyebrow">IN THIS LESSON · 本課步驟</span>
+                  <span class="algo-intro-tl-eyebrow">IN THIS LESSON · 本課動畫步驟</span>
                   <span class="algo-intro-tl-eyebrow" data-ai-tl-counter></span>
                 </div>
                 <div class="algo-intro-tl-track" data-ai-timeline></div>
@@ -278,38 +307,66 @@
         </div>
       `;
 
-      mountEl.querySelector('[data-ai-prev]').addEventListener('click', () => {
-        stopAutoPlay();
-        if (currentStepIdx > 0) goToStep(currentStepIdx - 1);
+      // Wheel Zoom + Drag Pan + Double-Click Fit
+      const box = mountEl.querySelector('[data-ai-box]');
+      box.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        camZoom = Math.max(0.55, Math.min(2.2, camZoom * factor));
+        applyCamera();
+      }, { passive: false });
+
+      box.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        isDragging = true;
+        box.classList.add('is-dragging');
+        dragSX = e.clientX; dragSY = e.clientY;
+        dragOX = camPanX; dragOY = camPanY;
+        box.setPointerCapture(e.pointerId);
       });
+      box.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const scale = (baseVB.w / camZoom) / (box.clientWidth || 800);
+        camPanX = dragOX + (e.clientX - dragSX) * scale;
+        camPanY = dragOY + (e.clientY - dragSY) * scale;
+        applyCamera();
+      });
+      box.addEventListener('pointerup', () => { isDragging = false; box.classList.remove('is-dragging'); });
+      box.addEventListener('dblclick', () => resetCamera());
+
+      mountEl.querySelector('[data-ai-zin]').addEventListener('click', () => { camZoom = Math.min(2.2, camZoom * 1.16); applyCamera(); });
+      mountEl.querySelector('[data-ai-zout]').addEventListener('click', () => { camZoom = Math.max(0.55, camZoom * 0.86); applyCamera(); });
+      mountEl.querySelector('[data-ai-zfit]').addEventListener('click', () => resetCamera());
+
+      mountEl.querySelector('[data-ai-speed]').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-spd]');
+        if (!b) return;
+        speed = Number(b.dataset.spd);
+        mountEl.querySelectorAll('[data-spd]').forEach(x => x.classList.toggle('is-active', Number(x.dataset.spd) === speed));
+      });
+
+      mountEl.querySelector('[data-ai-prev]').addEventListener('click', () => { stopAutoPlay(); if (currentStepIdx > 0) goToStep(currentStepIdx - 1); });
       mountEl.querySelector('[data-ai-next]').addEventListener('click', () => {
         stopAutoPlay();
         if (!currentLesson) return;
         goToStep(currentStepIdx < currentLesson.steps.length - 1 ? currentStepIdx + 1 : 0);
       });
-      mountEl.querySelector('[data-ai-replay]').addEventListener('click', () => {
-        stopAutoPlay();
-        if (currentLesson) applyStepBlocks(currentLesson.steps[currentStepIdx], true);
-      });
+      mountEl.querySelector('[data-ai-replay]').addEventListener('click', () => { stopAutoPlay(); if (currentLesson) applyStepBlocks(currentLesson.steps[currentStepIdx], true); });
       mountEl.querySelector('[data-ai-autoplay]').addEventListener('click', () => {
         if (autoPlayTimer) { stopAutoPlay(); return; }
         const btn = mountEl.querySelector('[data-ai-autoplay]');
-        btn.classList.add('is-active');
-        btn.querySelector('span').textContent = '暫停';
-        if (isCollapsed) setCollapsed(false);
+        btn.classList.add('is-active'); btn.querySelector('span').textContent = '暫停';
         autoPlayTimer = setInterval(() => {
           if (!currentLesson) return stopAutoPlay();
           if (currentStepIdx >= currentLesson.steps.length - 1) stopAutoPlay();
           else goToStep(currentStepIdx + 1);
-        }, 2900);
+        }, T(2900));
       });
-      mountEl.querySelector('[data-ai-fullscreen]').addEventListener('click', () => {
-        setFullscreen(!isFullscreen);
-      });
-      mountEl.querySelector('[data-ai-toggle]').addEventListener('click', () => {
+      mountEl.querySelector('[data-ai-fullscreen]').addEventListener('click', () => setFullscreen(!isFullscreen));
+      mountEl.querySelector('[data-ai-back-practice]').addEventListener('click', () => {
         stopAutoPlay();
         if (isFullscreen) setFullscreen(false);
-        setCollapsed(!isCollapsed);
+        if (typeof window.closeLessonAnimTab === 'function') window.closeLessonAnimTab();
       });
       mountEl.querySelector('[data-ai-timeline]').addEventListener('click', (e) => {
         const node = e.target.closest('[data-step-idx]');
@@ -319,36 +376,16 @@
       });
     }
 
-    function setCollapsed(flag) {
-      isCollapsed = flag;
-      const wrap = mountEl && mountEl.querySelector('#algoIntroWrap');
-      const btn = mountEl && mountEl.querySelector('[data-ai-toggle]');
-      if (wrap) wrap.classList.toggle('is-collapsed', isCollapsed);
-      if (btn) btn.textContent = isCollapsed ? '展開動畫' : '收合';
-      if (!isCollapsed && currentLesson) renderScene(true);
-    }
-
-    // Choreographed multi-beat animation with staggered hop arcs & active lift
     function applyStepBlocks(step, forceDrop) {
-      clearBeatTimers();
       stepStartTime = performance.now();
-
       const targetBlocks = (step.blocks || []).map((b) => ({
-        id: b.id,
-        val: b.val,
-        sub: b.sub || '',
-        x: b.x,
-        y: b.y || 0,
-        z: b.z || 0,
-        w: b.w || 0.78,
-        d: b.d || 0.78,
-        h: b.h || 0.56,
-        state: b.state || 'idle',
-        dualNext: b.dualNext || null
+        id: b.id, val: b.val, sub: b.sub || '',
+        x: b.x, y: b.y || 0, z: b.z || 0,
+        w: b.w || 1, state: b.state || 'idle', dualNext: b.dualNext || null
       }));
 
       const prevById = new Map(liveBlocks.map((b) => [b.id, b]));
-      let staggerIndex = 0;
+      let stagger = 0;
 
       liveBlocks = targetBlocks.map((tb, idx) => {
         const prev = !forceDrop && prevById.get(tb.id);
@@ -356,71 +393,51 @@
 
         if (prev) {
           const moved = Math.hypot(tb.x - prev.cx, tb.y - prev.cy) > 0.08;
-          const stateChanged = prev.state !== tb.state || prev.val !== tb.val;
-          const delay = moved ? (staggerIndex++) * 130 : (stateChanged ? 70 : 0);
-          const hopHeight = moved ? 0.52 : (tb.state === 'active' || stateChanged ? 0.28 : 0);
-
+          const changed = prev.state !== tb.state || prev.val !== tb.val;
           return {
             ...tb,
             sx: prev.cx, sy: prev.cy, sz: prev.cz,
             cx: prev.cx, cy: prev.cy, cz: prev.cz,
             tx: tb.x, ty: tb.y, tz: tb.z,
             op: prev.op, sOp: prev.op, tOp: targetOp,
-            delayMs: delay,
-            durMs: moved ? 560 : 420,
-            hopZ: hopHeight,
+            delayMs: T(moved ? (stagger++) * 125 : (changed ? 60 : 0)),
+            durMs: T(moved ? 540 : 400),
+            hopZ: moved ? 0.65 : (tb.state === 'active' ? 0.25 : 0),
             bobActive: tb.state === 'active'
           };
         }
 
-        // New block or forced replay: sequential drop from above with spring arc
-        const dropDelay = idx * 80;
         return {
           ...tb,
-          sx: tb.x, sy: tb.y, sz: tb.z + 1.25,
-          cx: tb.x, cy: tb.y, cz: tb.z + 1.25,
+          sx: tb.x, sy: tb.y, sz: tb.z + 1.1,
+          cx: tb.x, cy: tb.y, cz: tb.z + 1.1,
           tx: tb.x, ty: tb.y, tz: tb.z,
           op: 0.02, sOp: 0.02, tOp: targetOp,
-          delayMs: dropDelay,
-          durMs: 520,
+          delayMs: T(idx * 75),
+          durMs: T(480),
           hopZ: 0.12,
           bobActive: tb.state === 'active'
         };
       });
 
       currentSpec = step;
-      // Pop the HUD callout card cleanly on every step transition
       const hud = mountEl && mountEl.querySelector('[data-ai-hud]');
-      if (hud) {
-        hud.classList.add('is-pop');
-        beatTimers.push(setTimeout(() => hud.classList.remove('is-pop'), 240));
-      }
-
+      if (hud) { hud.classList.add('is-pop'); setTimeout(() => hud.classList.remove('is-pop'), 220); }
       startAnimationLoop();
     }
 
-    // Auto-Fit Camera: guarantees ZERO clipping regardless of lesson size or sidebar width
-    function fitCameraViewBox(svg, sceneRoot) {
+    function computeBaseViewBox(sceneRoot) {
       try {
-        const bbox = sceneRoot.getBBox();
-        if (!bbox || bbox.width < 10 || bbox.height < 10) return;
-        // Reserve comfortable top margin for the floating HUD card & bottom margin for legend
-        const padLeft = 44;
-        const padRight = 44;
-        const padTop = 98;
-        const padBottom = 52;
-        const minW = 680;
-        const minH = 420;
-        let vw = Math.max(minW, bbox.width + padLeft + padRight);
-        let vh = Math.max(minH, bbox.height + padTop + padBottom);
-        const cx = bbox.x + bbox.width / 2;
-        const cy = bbox.y + bbox.height / 2 - (padTop - padBottom) / 2;
-        const vx = cx - vw / 2;
-        const vy = cy - vh / 2;
-        svg.setAttribute('viewBox', `${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
-      } catch (e) {
-        // Fallback if SVG is temporarily hidden
-      }
+        const bb = sceneRoot.getBBox();
+        if (!bb || bb.width < 10 || bb.height < 10) return;
+        const padX = 56, padTop = 104, padBot = 60;
+        const vw = Math.max(700, bb.width + padX * 2);
+        const vh = Math.max(430, bb.height + padTop + padBot);
+        const cx = bb.x + bb.width / 2;
+        const cy = bb.y + bb.height / 2 - (padTop - padBot) / 2;
+        baseVB = { x: cx - vw / 2, y: cy - vh / 2, w: vw, h: vh };
+        applyCamera();
+      } catch (e) {}
     }
 
     function renderScene(shouldRefit) {
@@ -433,188 +450,201 @@
       const layerLinks = svg.querySelector('[data-layer="links"]');
       const layerBlocks = svg.querySelector('[data-layer="blocks"]');
       const layerOverlay = svg.querySelector('[data-layer="overlay"]');
+      layerBase.innerHTML = ''; layerLinks.innerHTML = ''; layerBlocks.innerHTML = ''; layerOverlay.innerHTML = '';
 
-      layerBase.innerHTML = '';
-      layerLinks.innerHTML = '';
-      layerBlocks.innerHTML = '';
-      layerOverlay.innerHTML = '';
+      const map = makeMapper(currentLesson);
+      const isStack = Boolean(currentLesson.stackBase);
+      const isMatrix = Boolean(currentLesson.matrixBase);
+      const tileW = isStack ? 128 : (isMatrix ? 80 : 86);
+      const tileH = isStack ? 54 : (isMatrix ? 68 : 74);
 
-      const iso = makeProjector(currentLesson.view || {});
-
-      // 1. Contiguous Rounded 3D Tray
+      // 1. Sleek Rounded Contiguous Array Tray Base
       if (currentLesson.tray) {
         const tr = currentLesson.tray;
         const count = tr.count || 6;
-        const x0 = -0.14, x1 = count + 0.14, y0 = -0.14, y1 = 1.14, zT = 0, zB = -0.26;
-        layerBase.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x0 - 0.06, y0 - 0.06, -0.34), iso(x1 + 0.08, y0 - 0.06, -0.34), iso(x1 + 0.08, y1 + 0.1, -0.34), iso(x0 - 0.06, y1 + 0.1, -0.34)], 14),
-          fill: 'rgba(0,0,0,0.07)'
+        const p0 = map(0, 0, 0);
+        const pEnd = map(count - 1, 0, 0);
+        const trayX = p0.x - tileW / 2 - 14;
+        const trayY = p0.y - tileH / 2 - 14;
+        const trayW = (pEnd.x - p0.x) + tileW + 28 + (tr.cap ? 26 : 0);
+        const trayH = tileH + 54;
+
+        // Tray 3D bottom lip
+        layerBase.appendChild(svgEl('rect', {
+          x: trayX, y: trayY + 7, width: trayW, height: trayH, rx: 22,
+          fill: 'var(--ai-tray-lip)'
         }));
-        layerBase.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x0, y0, zT), iso(x1, y0, zT), iso(x1, y1, zT), iso(x0, y1, zT)], 12),
-          fill: 'var(--ai-tray-top)', stroke: 'var(--ai-tray-stroke)', 'stroke-width': '1.4', 'stroke-linejoin': 'round'
-        }));
-        layerBase.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x0, y1, zT), iso(x1, y1, zT), iso(x1, y1, zB), iso(x0, y1, zB)], 6),
-          fill: 'var(--ai-tray-left)', stroke: 'var(--ai-tray-stroke)', 'stroke-width': '1.4', 'stroke-linejoin': 'round'
-        }));
-        layerBase.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x1, y0, zT), iso(x1, y1, zT), iso(x1, y1, zB), iso(x1, y0, zB)], 6),
-          fill: 'var(--ai-tray-right)', stroke: 'var(--ai-tray-stroke)', 'stroke-width': '1.4', 'stroke-linejoin': 'round'
+        // Tray surface
+        layerBase.appendChild(svgEl('rect', {
+          x: trayX, y: trayY, width: trayW, height: trayH, rx: 22,
+          fill: 'var(--ai-tray-bg)', stroke: 'var(--ai-tray-border)', 'stroke-width': '1.5'
         }));
 
         const startIdx = tr.startIdx || 0;
         for (let i = 0; i < count; i++) {
-          const sx0 = i + 0.1, sx1 = i + 0.9, sy0 = 0.1, sy1 = 0.9;
-          layerBase.appendChild(svgEl('path', {
-            d: roundedPolyPath([iso(sx0, sy0, 0.005), iso(sx1, sy0, 0.005), iso(sx1, sy1, 0.005), iso(sx0, sy1, 0.005)], 7),
-            fill: 'none', stroke: 'var(--hairline-strong)', 'stroke-width': '1.2', 'stroke-dasharray': '4 3', 'stroke-linecap': 'round'
+          const pc = map(i, 0, 0);
+          // Dashed recessed slot guide
+          layerBase.appendChild(svgEl('rect', {
+            x: pc.x - tileW / 2, y: pc.y - tileH / 2, width: tileW, height: tileH, rx: 16,
+            fill: 'none', stroke: 'var(--hairline-strong)', 'stroke-width': '1.4', 'stroke-dasharray': '5 4'
           }));
-          const lbl = iso(i + 0.5, y1, -0.14);
+          // Crisp rounded index pill below each slot
+          const idxLabel = tr.labels ? tr.labels[i] : String(i + startIdx);
+          const pillW = Math.max(28, idxLabel.length * 8 + 14);
+          layerBase.appendChild(svgEl('rect', {
+            x: pc.x - pillW / 2, y: pc.y + tileH / 2 + 10, width: pillW, height: 22, rx: 11,
+            fill: 'var(--ai-idx-bg)'
+          }));
           const t = svgEl('text', {
-            x: lbl.x, y: lbl.y + 4, fill: 'var(--ai-idx-text)',
-            'font-family': 'var(--font-code)', 'font-size': '11.5', 'font-weight': '700', 'text-anchor': 'middle'
+            x: pc.x, y: pc.y + tileH / 2 + 25, fill: 'var(--ai-idx-text)',
+            'font-family': 'var(--font-code)', 'font-size': '11', 'font-weight': '700', 'text-anchor': 'middle'
           });
-          t.textContent = tr.labels ? tr.labels[i] : String(i + startIdx);
+          t.textContent = idxLabel;
           layerBase.appendChild(t);
         }
 
+        // Sleek Rounded Hatched Capacity Wall
         if (tr.cap) {
-          const cx0 = count + 0.02, cx1 = count + 0.16, cy0 = -0.04, cy1 = 1.04, cz1 = 0.65;
-          layerOverlay.appendChild(svgEl('path', {
-            d: roundedPolyPath([iso(cx0, cy0, cz1), iso(cx1, cy0, cz1), iso(cx1, cy1, cz1), iso(cx0, cy1, cz1)], 4),
-            fill: 'var(--ai-err)', 'fill-opacity': '0.85', stroke: 'var(--ai-err)', 'stroke-width': '1.3', 'stroke-linejoin': 'round'
-          }));
-          layerOverlay.appendChild(svgEl('path', {
-            d: roundedPolyPath([iso(cx0, cy1, cz1), iso(cx1, cy1, cz1), iso(cx1, cy1, 0), iso(cx0, cy1, 0)], 4),
-            fill: 'url(#aiCapHatch)', stroke: 'var(--ai-err)', 'stroke-width': '1.3', 'stroke-linejoin': 'round'
-          }));
-          layerOverlay.appendChild(svgEl('path', {
-            d: roundedPolyPath([iso(cx1, cy0, cz1), iso(cx1, cy1, cz1), iso(cx1, cy1, 0), iso(cx1, cy0, 0)], 4),
-            fill: 'url(#aiCapHatch)', stroke: 'var(--ai-err)', 'stroke-width': '1.3', 'stroke-linejoin': 'round'
+          const capX = pEnd.x + tileW / 2 + 12;
+          layerOverlay.appendChild(svgEl('rect', {
+            x: capX, y: p0.y - tileH / 2, width: 16, height: tileH + 6, rx: 8,
+            fill: 'url(#aiCapHatch)', stroke: '#DC2626', 'stroke-width': '1.8'
           }));
         }
       }
 
-      // 2. 2D Matrix Base Platform
-      if (currentLesson.matrixBase) {
+      // 2. Clean 2D Rounded Matrix Base
+      if (isMatrix) {
         const mb = currentLesson.matrixBase;
         const rows = mb.rows || 3, cols = mb.cols || 3;
-        const x0 = -0.18, x1 = cols + 0.18, y0 = -0.18, y1 = rows + 0.18;
-        layerBase.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x0, y0, -0.04), iso(x1, y0, -0.04), iso(x1, y1, -0.04), iso(x0, y1, -0.04)], 14),
-          fill: 'var(--ai-tray-top)', stroke: 'var(--ai-tray-stroke)', 'stroke-width': '1.4'
-        }));
+        const tl = map(0, 0, 0), br = map(cols - 1, rows - 1, 0);
+        const mx = tl.x - tileW / 2 - 18, my = tl.y - tileH / 2 - 18;
+        const mw = (br.x - tl.x) + tileW + 36, mh = (br.y - tl.y) + tileH + 36;
+        layerBase.appendChild(svgEl('rect', { x: mx, y: my + 6, width: mw, height: mh, rx: 22, fill: 'var(--ai-tray-lip)' }));
+        layerBase.appendChild(svgEl('rect', { x: mx, y: my, width: mw, height: mh, rx: 22, fill: 'var(--ai-tray-bg)', stroke: 'var(--ai-tray-border)', 'stroke-width': '1.5' }));
+
         for (let r = 0; r < rows; r++) {
-          const p = iso(-0.42, r + 0.5, 0);
-          const t = svgEl('text', { x: p.x, y: p.y + 4, fill: 'var(--ink-muted)', 'font-family': 'var(--font-code)', 'font-size': '11.5', 'font-weight': '700', 'text-anchor': 'middle' });
+          const pr = map(0, r, 0);
+          const t = svgEl('text', { x: mx - 18, y: pr.y + 4, fill: 'var(--ink-muted)', 'font-family': 'var(--font-code)', 'font-size': '12', 'font-weight': '700', 'text-anchor': 'end' });
           t.textContent = `r=${r}`;
           layerBase.appendChild(t);
         }
         for (let c = 0; c < cols; c++) {
-          const p = iso(c + 0.5, -0.42, 0);
-          const t = svgEl('text', { x: p.x, y: p.y + 4, fill: 'var(--ink-muted)', 'font-family': 'var(--font-code)', 'font-size': '11.5', 'font-weight': '700', 'text-anchor': 'middle' });
+          const pc = map(c, 0, 0);
+          const t = svgEl('text', { x: pc.x, y: my - 12, fill: 'var(--ink-muted)', 'font-family': 'var(--font-code)', 'font-size': '12', 'font-weight': '700', 'text-anchor': 'middle' });
           t.textContent = `c=${c}`;
           layerBase.appendChild(t);
         }
       }
 
-      // 3. Stack / Call Stack Base
-      if (currentLesson.stackBase) {
+      // 3. Sleek Vertical Stack / Call Stack Base
+      if (isStack) {
         const sb = currentLesson.stackBase;
-        const x0 = sb.x - 0.25, x1 = sb.x + 1.25, y0 = -0.25, y1 = 1.25;
-        layerBase.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x0, y0, -0.05), iso(x1, y0, -0.05), iso(x1, y1, -0.05), iso(x0, y1, -0.05)], 14),
-          fill: 'var(--ai-tray-top)', stroke: 'var(--ai-tray-stroke)', 'stroke-width': '1.5'
+        const p = map(sb.x || 0, 0, 0);
+        layerBase.appendChild(svgEl('rect', {
+          x: p.x - tileW / 2 - 20, y: p.y + tileH / 2 + 8, width: tileW + 40, height: 18, rx: 9,
+          fill: 'var(--ai-idx-bg)'
         }));
-        const lbl = iso(sb.x + 0.5, 1.48, -0.05);
-        const t = svgEl('text', { x: lbl.x, y: lbl.y + 4, fill: 'var(--ink-muted)', 'font-family': 'var(--font-code)', 'font-size': '11.5', 'font-weight': '700', 'text-anchor': 'middle' });
+        const t = svgEl('text', {
+          x: p.x, y: p.y + tileH / 2 + 44, fill: 'var(--ink-muted)',
+          'font-family': 'var(--font-code)', 'font-size': '12', 'font-weight': '700', 'text-anchor': 'middle'
+        });
         t.textContent = sb.label || 'STACK (LIFO)';
         layerBase.appendChild(t);
       }
 
-      // 4. Curved Flow Links with Traveling Glowing Dot
-      const links = currentSpec.links || [];
-      for (const lk of links) {
-        const p1 = iso(lk.from[0], lk.from[1], lk.from[2] || 0.28);
-        const p2 = iso(lk.to[0], lk.to[1], lk.to[2] || 0.28);
+      // 4. Smooth Curved Links with Glowing Traveling Orbs
+      for (const lk of (currentSpec.links || [])) {
+        const p1 = map(lk.from[0] - 0.5, (lk.from[1] || 0.5) - 0.5, (lk.from[2] || 0.3) - 0.3);
+        const p2 = map(lk.to[0] - 0.5, (lk.to[1] || 0.5) - 0.5, (lk.to[2] || 0.3) - 0.3);
         const mx = (p1.x + p2.x) / 2;
-        const my = (p1.y + p2.y) / 2 - (lk.arc || 22);
-        const stroke = lk.active ? '#E6FF00' : (lk.color || 'var(--hairline-strong)');
-        const pathD = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-        if (lk.active) {
-          layerLinks.appendChild(svgEl('path', {
-            d: pathD, fill: 'none', stroke: '#111111', 'stroke-width': '5.6', 'stroke-linecap': 'round', opacity: '0.26'
-          }));
-        }
+        const my = (p1.y + p2.y) / 2 - (lk.arc || 36);
+        const col = lk.active ? '#08788C' : 'var(--hairline-strong)';
+        const d = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+
         layerLinks.appendChild(svgEl('path', {
-          d: pathD, fill: 'none', stroke: stroke, 'stroke-width': lk.active ? '3.2' : '2', 'stroke-linecap': 'round',
-          'stroke-dasharray': lk.dashed ? '6 5' : 'none', opacity: lk.dimmed ? '0.3' : '1'
+          d, fill: 'none', stroke: col, 'stroke-width': lk.active ? '3' : '2',
+          'stroke-linecap': 'round', 'stroke-dasharray': lk.dashed ? '6 5' : 'none', opacity: lk.dimmed ? '0.28' : '0.9'
         }));
+
         if (lk.active) {
-          const t = (pulsePhase % 1);
+          const t = pulsePhase % 1;
           const inv = 1 - t;
-          const dotX = inv * inv * p1.x + 2 * inv * t * mx + t * t * p2.x;
-          const dotY = inv * inv * p1.y + 2 * inv * t * my + t * t * p2.y;
+          const dx = inv * inv * p1.x + 2 * inv * t * mx + t * t * p2.x;
+          const dy = inv * inv * p1.y + 2 * inv * t * my + t * t * p2.y;
           layerOverlay.appendChild(svgEl('circle', {
-            cx: dotX.toFixed(1), cy: dotY.toFixed(1), r: '5.5', fill: '#E6FF00', stroke: '#111111', 'stroke-width': '1.7'
+            cx: dx.toFixed(1), cy: dy.toFixed(1), r: '5.5', fill: '#E6FF00', stroke: '#111111', 'stroke-width': '2'
           }));
         }
       }
 
-      // 5. Soft-Rounded 3D Blocks
-      const sorted = [...liveBlocks].sort((a, b) => (a.cx + a.cy) - (b.cx + b.cy) || a.cz - b.cz);
+      // 5. Sleek Tactile 2.5D Rounded Keycap Tiles (ZERO ugly isometric polygon seams!)
+      const sorted = [...liveBlocks].sort((a, b) => (a.cy - b.cy) || (a.cz - b.cz));
       for (const b of sorted) {
         if (b.op <= 0.03) continue;
-        const pal = getPaletteForState(b.state);
-        const g = svgEl('g', { opacity: b.op.toFixed(3) });
-        const padX = (1 - b.w) / 2;
-        const padY = (1 - b.d) / 2;
-        const x0 = b.cx + padX, x1 = b.cx + 1 - padX;
-        const y0 = b.cy + padY, y1 = b.cy + 1 - padY;
-        const z0 = b.cz, z1 = b.cz + b.h;
+        const pal = getKeycapPalette(b.state);
+        const pc = map(b.cx, b.cy, b.cz);
+        const w = tileW * (b.w > 1.05 ? 1.12 : 1);
+        const h = tileH;
+        const x = pc.x - w / 2;
+        const y = pc.y - h / 2;
 
-        if (b.cz > 0.04) {
-          g.appendChild(svgEl('path', {
-            d: roundedPolyPath([iso(x0 + 0.06, y0 + 0.06, 0.01), iso(x1 - 0.06, y0 + 0.06, 0.01), iso(x1 - 0.06, y1 - 0.06, 0.01), iso(x0 + 0.06, y1 - 0.06, 0.01)], 7),
-            fill: 'rgba(0,0,0,0.13)'
+        const g = svgEl('g', {
+          opacity: b.op.toFixed(3),
+          filter: b.state === 'active' ? 'url(#aiActiveGlow)' : (pal.dashed ? 'none' : 'url(#aiKeyShadow)')
+        });
+
+        // 3D Extruded Bottom Lip (gives crisp keycap depth without polygon clutter!)
+        if (pal.lip !== 'none') {
+          g.appendChild(svgEl('rect', {
+            x, y: y + 6, width: w, height: h, rx: 16,
+            fill: pal.lip, stroke: pal.stroke, 'stroke-width': '1.4'
           }));
         }
 
-        const dashAttr = pal.dashed ? '5 3.5' : 'none';
-        g.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x0, y0, z1), iso(x1, y0, z1), iso(x1, y1, z1), iso(x0, y1, z1)], 7.5),
-          fill: pal.top, stroke: pal.stroke, 'stroke-width': '1.5', 'stroke-linejoin': 'round', 'stroke-dasharray': dashAttr
-        }));
-        g.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x0, y1, z1), iso(x1, y1, z1), iso(x1, y1, z0), iso(x0, y1, z0)], 5.5),
-          fill: pal.left, stroke: pal.stroke, 'stroke-width': '1.5', 'stroke-linejoin': 'round', 'stroke-dasharray': dashAttr
-        }));
-        g.appendChild(svgEl('path', {
-          d: roundedPolyPath([iso(x1, y0, z1), iso(x1, y1, z1), iso(x1, y1, z0), iso(x1, y0, z0)], 5.5),
-          fill: pal.right, stroke: pal.stroke, 'stroke-width': '1.5', 'stroke-linejoin': 'round', 'stroke-dasharray': dashAttr
+        // Main Tactile Rounded Top Surface
+        g.appendChild(svgEl('rect', {
+          x, y, width: w, height: h, rx: 16,
+          fill: pal.top, stroke: pal.stroke, 'stroke-width': b.state === 'active' ? '2' : '1.6',
+          'stroke-dasharray': pal.dashed ? '6 4' : 'none'
         }));
 
-        if (b.dualNext) {
-          const midDot = iso(x1 - 0.14, (y0 + y1) / 2, z1);
-          g.appendChild(svgEl('circle', { cx: midDot.x, cy: midDot.y, r: '3.6', fill: pal.stroke }));
+        // Subtle Glossy Inner Top Rim Highlight
+        if (!pal.dashed) {
+          g.appendChild(svgEl('line', {
+            x1: x + 16, y1: y + 3, x2: x + w - 16, y2: y + 3,
+            stroke: '#FFFFFF', 'stroke-opacity': '0.45', 'stroke-width': '2', 'stroke-linecap': 'round'
+          }));
         }
 
-        const topC = iso(b.cx + 0.5, b.cy + 0.5, z1);
+        // Optional Linked List dual-cell pointer dot
+        if (b.dualNext) {
+          g.appendChild(svgEl('line', { x1: x + w - 22, y1: y + 8, x2: x + w - 22, y2: y + h - 8, stroke: pal.stroke, 'stroke-opacity': '0.3', 'stroke-width': '1.2' }));
+          g.appendChild(svgEl('circle', { cx: x + w - 11, cy: pc.y, r: '4', fill: pal.stroke }));
+        }
+
+        // Crisp Value Typography
         const valStr = String(b.val);
-        const fontSize = valStr.length > 6 ? '11.5' : (valStr.length > 3 ? '13.5' : '15.5');
+        const fs = valStr.length > 6 ? '13' : (valStr.length > 3 ? '15.5' : '19');
         const txt = svgEl('text', {
-          x: topC.x, y: topC.y + 5, fill: pal.text,
-          'font-family': 'var(--font-code)', 'font-size': fontSize, 'font-weight': '700', 'text-anchor': 'middle'
+          x: b.dualNext ? pc.x - 10 : pc.x,
+          y: b.sub ? pc.y - 1 : pc.y + 6.5,
+          fill: pal.text,
+          'font-family': 'var(--font-code)', 'font-size': fs, 'font-weight': '800', 'text-anchor': 'middle'
         });
         txt.textContent = valStr;
         g.appendChild(txt);
 
+        // Clean Sub-Label Pill (variable name / memory address)
         if (b.sub) {
-          const subC = iso(b.cx + 0.5, y1, (z0 + z1) / 2);
+          const sw = Math.max(38, b.sub.length * 7.2 + 14);
+          g.appendChild(svgEl('rect', {
+            x: pc.x - sw / 2, y: pc.y + 8, width: sw, height: 18, rx: 9,
+            fill: pal.subBg
+          }));
           const st = svgEl('text', {
-            x: subC.x, y: subC.y + 4, fill: pal.text,
-            'font-family': 'var(--font-code)', 'font-size': '10.5', 'font-weight': '700', 'text-anchor': 'middle', opacity: '0.88'
+            x: pc.x, y: pc.y + 20.5, fill: pal.subText,
+            'font-family': 'var(--font-code)', 'font-size': '10', 'font-weight': '700', 'text-anchor': 'middle'
           });
           st.textContent = b.sub;
           g.appendChild(st);
@@ -623,104 +653,70 @@
         layerBlocks.appendChild(g);
       }
 
-      // 6. Floating Soft Pill Annotations (cleared above block text)
-      const pills = currentSpec.pills || [];
-      for (const pl of pills) {
-        const rawAnchor = iso(pl.x, pl.y || 0.5, pl.z || 0.7);
-        const anchor = { x: rawAnchor.x, y: rawAnchor.y - 16 };
-        const px = anchor.x + (pl.dx || 0);
-        const py = anchor.y - (pl.dy || 42);
-        const g = svgEl('g', { filter: 'url(#aiSoftShadow)' });
+      // 6. Clean Non-Overlapping Floating Pointer Pills
+      for (const pl of (currentSpec.pills || [])) {
+        const anchor = map(pl.x - 0.5, (pl.y || 0.5) - 0.5, pl.z || 0.5);
+        const ax = anchor.x;
+        const ay = anchor.y - tileH / 2 - 12;
+        const px = ax + (pl.dx || 0);
+        const py = ay - 26;
 
-        let bg = '#111111', fg = '#E6FF00', lineCol = '#111111';
-        if (pl.tone === 'primary') { bg = '#E6FF00'; fg = '#111111'; lineCol = '#111111'; }
-        else if (pl.tone === 'mint') { bg = '#047857'; fg = '#FFFFFF'; lineCol = '#047857'; }
-        else if (pl.tone === 'cyan') { bg = '#027A94'; fg = '#FFFFFF'; lineCol = '#027A94'; }
-        else if (pl.tone === 'err') { bg = '#DC2626'; fg = '#FFFFFF'; lineCol = '#DC2626'; }
+        let bg = '#111111', fg = '#E6FF00';
+        if (pl.tone === 'primary') { bg = '#E6FF00'; fg = '#111111'; }
+        else if (pl.tone === 'mint') { bg = '#047857'; fg = '#FFFFFF'; }
+        else if (pl.tone === 'cyan') { bg = '#08788C'; fg = '#FFFFFF'; }
+        else if (pl.tone === 'err') { bg = '#DC2626'; fg = '#FFFFFF'; }
 
-        g.appendChild(svgEl('line', {
-          x1: anchor.x, y1: anchor.y, x2: px, y2: py + 13,
-          stroke: lineCol, 'stroke-width': '1.8', 'stroke-linecap': 'round',
-          'stroke-dasharray': pl.dashed ? '4 3' : 'none'
-        }));
-        g.appendChild(svgEl('circle', { cx: anchor.x, cy: anchor.y, r: '3.5', fill: lineCol }));
-
-        const textLen = [...pl.text].reduce((acc, ch) => acc + (ch.charCodeAt(0) > 255 ? 12.5 : 7.8), 0);
-        const w = Math.max(78, textLen + 26);
-        g.appendChild(svgEl('rect', {
-          x: px - w / 2, y: py - 14, width: w, height: 28, rx: 14,
-          fill: bg, stroke: bg === '#E6FF00' ? '#111111' : 'none', 'stroke-width': bg === '#E6FF00' ? '1.3' : '0'
-        }));
-
-        const t = svgEl('text', {
-          x: px, y: py + 4.5, fill: fg,
-          'font-family': 'var(--font-code), var(--font-ui)',
-          'font-size': '11.5', 'font-weight': '700', 'text-anchor': 'middle'
-        });
+        const g = svgEl('g', { filter: 'url(#aiKeyShadow)' });
+        g.appendChild(svgEl('line', { x1: ax, y1: ay + 6, x2: px, y2: py + 13, stroke: bg === '#E6FF00' ? '#111111' : bg, 'stroke-width': '2', 'stroke-linecap': 'round' }));
+        const tw = Math.max(76, [...pl.text].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 12.5 : 7.8), 0) + 24);
+        g.appendChild(svgEl('rect', { x: px - tw / 2, y: py - 14, width: tw, height: 28, rx: 14, fill: bg, stroke: bg === '#E6FF00' ? '#111111' : 'none', 'stroke-width': '1.4' }));
+        const t = svgEl('text', { x: px, y: py + 4.5, fill: fg, 'font-family': 'var(--font-code), var(--font-ui)', 'font-size': '11.5', 'font-weight': '700', 'text-anchor': 'middle' });
         t.textContent = pl.text;
         g.appendChild(t);
         layerOverlay.appendChild(g);
       }
 
-      if (shouldRefit) {
-        fitCameraViewBox(svg, sceneRoot);
-      }
+      if (shouldRefit) computeBaseViewBox(sceneRoot);
     }
 
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
-    }
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
     function startAnimationLoop() {
       stopRaf();
-      const hasActiveLink = currentSpec && (currentSpec.links || []).some((l) => l.active);
-      const hasActiveBob = liveBlocks.some((b) => b.bobActive);
-      let fittedOnce = false;
+      const hasLink = currentSpec && (currentSpec.links || []).some(l => l.active);
+      const hasBob = liveBlocks.some(b => b.bobActive);
+      let fitted = false;
 
       const tick = (now) => {
         const elapsed = now - stepStartTime;
-        let stillMoving = false;
-
+        let moving = false;
         for (const b of liveBlocks) {
-          const localT = (elapsed - b.delayMs) / b.durMs;
-          if (localT < 0) {
-            stillMoving = true;
-            continue;
-          }
-          if (localT < 1) {
-            const e = easeOutCubic(localT);
-            // Parabolic hop arc: peaks smoothly at mid-flight (sin(pi * t))
-            const arc = Math.sin(Math.PI * localT) * b.hopZ;
+          const lt = (elapsed - b.delayMs) / b.durMs;
+          if (lt < 0) { moving = true; continue; }
+          if (lt < 1) {
+            const e = easeOutCubic(lt);
+            const arc = Math.sin(Math.PI * lt) * b.hopZ;
             b.cx = b.sx + (b.tx - b.sx) * e;
             b.cy = b.sy + (b.ty - b.sy) * e;
             b.cz = b.sz + (b.tz - b.sz) * e + arc;
             b.op = b.sOp + (b.tOp - b.sOp) * e;
-            stillMoving = true;
+            moving = true;
           } else {
-            b.cx = b.tx;
-            b.cy = b.ty;
-            // Subtle breathing hover on the currently active block so motion feels alive!
-            const gentleBob = b.bobActive ? Math.sin((elapsed - b.delayMs - b.durMs) / 480) * 0.045 : 0;
-            b.cz = b.tz + gentleBob;
+            b.cx = b.tx; b.cy = b.ty;
+            b.cz = b.tz + (b.bobActive ? Math.sin((elapsed - b.delayMs - b.durMs) / 460) * 0.05 : 0);
             b.op = b.tOp;
           }
         }
+        if (hasLink) pulsePhase = (pulsePhase + 0.016 * speed) % 1;
 
-        if (hasActiveLink) {
-          pulsePhase = (pulsePhase + 0.015) % 1;
-        }
-
-        // Fit camera cleanly once blocks reach settled positions (and on first frame)
-        const needRefit = !fittedOnce || (!stillMoving && fittedOnce !== 'settled');
+        const needRefit = !fitted || (!moving && fitted !== 'settled');
         renderScene(needRefit);
-        if (!fittedOnce) fittedOnce = true;
-        if (!stillMoving) fittedOnce = 'settled';
+        if (!fitted) fitted = true;
+        if (!moving) fitted = 'settled';
 
-        if ((stillMoving || hasActiveLink || hasActiveBob) && !isCollapsed) {
-          rafId = requestAnimationFrame(tick);
-        } else {
-          rafId = null;
-        }
+        if (moving || hasLink || hasBob) rafId = requestAnimationFrame(tick);
+        else rafId = null;
       };
       rafId = requestAnimationFrame(tick);
     }
@@ -731,7 +727,6 @@
       currentStepIdx = Math.max(0, Math.min(idx, steps.length - 1));
       const s = steps[currentStepIdx];
 
-      // Update In-Canvas Floating HUD Callout Window
       mountEl.querySelector('[data-ai-hud-badge]').textContent = s.badge || `STEP ${currentStepIdx + 1}`;
       mountEl.querySelector('[data-ai-hud-formula]').textContent = s.stagePill || s.short;
       mountEl.querySelector('[data-ai-hud-msg]').textContent = s.title;
@@ -753,24 +748,21 @@
         <button type="button" class="algo-intro-step-node ${i === currentStepIdx ? 'is-active' : ''} ${i < currentStepIdx ? 'is-visited' : ''}" data-step-idx="${i}">
           <span class="algo-intro-step-circle">${i + 1}</span>
           <span class="algo-intro-step-label">${escapeHtml(st.short)}</span>
-        </button>
-      `).join('');
+        </button>`).join('');
 
       const hl = new Set(s.lines || []);
-      mountEl.querySelector('[data-ai-code]').innerHTML = (currentLesson.code || []).map((line, i) => {
-        const ln = i + 1;
-        return `<div class="algo-intro-code-line ${hl.has(ln) ? 'is-active' : ''}"><span class="algo-intro-code-ln">${ln}</span><span>${highlightPython(line)}</span></div>`;
-      }).join('');
+      mountEl.querySelector('[data-ai-code]').innerHTML = (currentLesson.code || []).map((line, i) => `
+        <div class="algo-intro-code-line ${hl.has(i + 1) ? 'is-active' : ''}">
+          <span class="algo-intro-code-ln">${i + 1}</span><span>${highlightPython(line)}</span>
+        </div>`).join('');
 
       const ctx = s.ctx || { title: '狀態追蹤', pill: '', rows: [], note: '' };
       mountEl.querySelector('[data-ai-ctx-title]').textContent = ctx.title;
       mountEl.querySelector('[data-ai-ctx-pill]').textContent = ctx.pill || '';
       mountEl.querySelector('[data-ai-ctx-list]').innerHTML = (ctx.rows || []).map((r) => `
         <div class="algo-intro-ctx-row ${r.active ? 'is-active' : ''}">
-          <span class="algo-intro-ctx-key">${escapeHtml(r.k)}</span>
-          <span class="algo-intro-ctx-val">${escapeHtml(r.v)}</span>
-        </div>
-      `).join('');
+          <span>${escapeHtml(r.k)}</span><span class="algo-intro-ctx-val">${escapeHtml(r.v)}</span>
+        </div>`).join('');
       mountEl.querySelector('[data-ai-ctx-note]').textContent = ctx.note || '';
 
       applyStepBlocks(s, false);
@@ -791,46 +783,34 @@
         currentChapter = key;
         currentLesson = lesson;
         liveBlocks = [];
+        camZoom = 1; camPanX = 0; camPanY = 0;
         mountEl.querySelector('[data-ai-title]').textContent = lesson.title;
         mountEl.querySelector('[data-ai-subtitle]').textContent = lesson.subtitle || '';
-
-        if (!visitedChapters.has(key)) {
-          visitedChapters.add(key);
-          setCollapsed(false);
-        }
         goToStep(0);
+      } else {
+        applyStepBlocks(currentLesson.steps[currentStepIdx], false);
       }
     }
 
     function hide() {
       stopAutoPlay();
       stopRaf();
-      clearBeatTimers();
       if (isFullscreen) setFullscreen(false);
       mountEl = document.getElementById('algoIntroContainer');
       if (mountEl) mountEl.classList.add('hidden');
     }
 
-    const themeObs = new MutationObserver(() => {
-      if (currentLesson && !isCollapsed) renderScene(false);
-    });
-    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    new MutationObserver(() => {
+      if (currentLesson && mountEl && !mountEl.classList.contains('hidden')) renderScene(false);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isFullscreen) {
-        setFullscreen(false);
-        return;
-      }
-      if (!currentLesson || isCollapsed || !mountEl || mountEl.classList.contains('hidden')) return;
+      if (e.key === 'Escape' && isFullscreen) { setFullscreen(false); return; }
+      if (!currentLesson || !mountEl || mountEl.classList.contains('hidden')) return;
       const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || (document.activeElement && document.activeElement.isContentEditable)) return;
-      if (e.key === 'ArrowRight' && currentStepIdx < currentLesson.steps.length - 1) {
-        stopAutoPlay();
-        goToStep(currentStepIdx + 1);
-      } else if (e.key === 'ArrowLeft' && currentStepIdx > 0) {
-        stopAutoPlay();
-        goToStep(currentStepIdx - 1);
-      }
+      if (e.key === 'ArrowRight' && currentStepIdx < currentLesson.steps.length - 1) { stopAutoPlay(); goToStep(currentStepIdx + 1); }
+      else if (e.key === 'ArrowLeft' && currentStepIdx > 0) { stopAutoPlay(); goToStep(currentStepIdx - 1); }
     });
 
     return { mountForChapter, hide };

@@ -2102,6 +2102,68 @@ function buildCatalogHtml() {
       `
     };
   }
+
+  // Extra Practice
+  const vis = getVisiblePracticeBank();
+  const qStr = state.drawerSearch;
+  const listHtml = PRACTICE_TAXONOMY.filter((c) => !qStr || c.catTitle.toLowerCase().includes(qStr) || c.subs.some((s) => s[1].toLowerCase().includes(qStr))).map((c) => `
+    <details ${c.subs.some((s) => s[0] === state.activeSubCode) ? 'open' : ''} class="surface-well overflow-hidden">
+      <summary class="px-3 py-2.5 t-ctrl font-semibold cursor-pointer list-none flex items-center justify-between gap-2" style="color: var(--ink-primary);">
+        <span class="truncate">${c.catNum}. ${escapeHtml(c.catTitle)}</span>
+        <span class="t-mono shrink-0" style="color: var(--ink-muted);">▾</span>
+      </summary>
+      <div class="px-2 pb-2 space-y-1">
+        ${c.subs.map(([sc, stitle]) => {
+          const subAll = vis.filter((x) => x.subCode === sc);
+          const subDone = subAll.filter((x) => practiceState.done[x.id]).length;
+          return `<button type="button" data-sub="${escapeHtml(sc)}" onclick="jumpToExtraSub(this.dataset.sub)" class="drawer-item drawer-item-card ${state.activeSubCode === sc ? 'is-active' : ''}">
+            <span class="t-ctrl truncate">${escapeHtml(stitle)}</span>
+            <span class="t-mono shrink-0" style="color: var(--ink-muted);">${subDone}/${subAll.length}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </details>
+  `).join('');
+
+  return {
+    title: '額外操練課題',
+    listHtml,
+    html: `
+      <input type="text" data-cat-search="1" value="${escapeHtml(state.drawerSearch)}" oninput="onCatalogSearch(this)" placeholder="搜尋課題..." class="w-full surface-well px-3 py-2 t-ctrl outline-none" style="color: var(--ink-primary);" />
+      <div data-cat-list="1" class="space-y-2">${listHtml}</div>
+    `
+  };
+}
+
+function renderCatalogIntoTargets() {
+  const { title, html } = buildCatalogHtml();
+  const t1 = document.getElementById('catalogTitle');
+  const b1 = document.getElementById('catalogBody');
+  const t2 = document.getElementById('desktopCatalogTitle');
+  const b2 = document.getElementById('desktopCatalogBody');
+  if (t1) t1.textContent = title;
+  if (b1) b1.innerHTML = html;
+  if (t2) t2.textContent = title;
+  if (b2) b2.innerHTML = html;
+}
+
+function onCatalogSearch(inp) {
+  const isEl = inp && typeof inp === 'object' && 'value' in inp;
+  const val = isEl ? inp.value : inp;
+  state.drawerSearch = String(val || '').trim().toLowerCase();
+  const { listHtml } = buildCatalogHtml();
+  if (typeof listHtml === 'string') {
+    const list1 = document.querySelector('#catalogBody [data-cat-list="1"]');
+    const list2 = document.querySelector('#desktopCatalogBody [data-cat-list="1"]');
+    if (list1) list1.innerHTML = listHtml;
+    if (list2) list2.innerHTML = listHtml;
+    // Sync the paired search input (mobile <-> desktop) without touching the active input (preserves IME composition)
+    document.querySelectorAll('#catalogBody [data-cat-search], #desktopCatalogBody [data-cat-search]').forEach((el) => {
+      if (el !== inp && el.value !== String(val || '')) el.value = String(val || '');
+    });
+  } else {
+    renderCatalogIntoTargets();
+  }
 }
 
 function setTextbookBookFilter(book) {

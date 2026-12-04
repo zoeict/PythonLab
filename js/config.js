@@ -2,9 +2,9 @@
 // PYTHON LAB v7.1 — CONFIG, CONSTANTS & GLOBAL STATE
 // =========================================================================
 const APP_TERM = 't1';
-const APP_VERSION = '2026.12.04-t1-v9.6';
+const APP_VERSION = '2026.12.04-t1-v9.7';
 const APP_VERSION_LABEL = 'Python Lab V3';
-const APP_UPDATED_AT = '2026-12-04  14:20:00';
+const APP_UPDATED_AT = '2026-12-04  14:25:00';
 
 const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxmkM55ieKiKMJOMdbugd3plOSKgNfNeFZjWeZdZOj1ukMFTZCYOaExy_mIrkKUHWME/exec";
 const GOOGLE_CLIENT_ID = "13333491283-9l610elv8e5vqglneb26nq9risf8i11a.apps.googleusercontent.com";
@@ -213,4 +213,19 @@ function pickFirstTodoId(mod) {
     return pick.id;
   }
   return '';
+}
+
+const TEXTBOOK_STRUCT_CATS = ["全部", "順序與運算", "if 條件", "嵌套 if", "while 循環", "for 循環", "List 列表"];
+const TEXTBOOK_STRUCT_MAP = {"D1-01": "順序與運算", "D1-02": "順序與運算", "D1-03": "順序與運算", "CP-4.1a": "順序與運算", "CP-4.1b": "順序與運算", "CP-4.2a": "順序與運算", "CP-4.2b": "順序與運算", "CP-4.2c": "順序與運算", "CP-4.2d": "順序與運算", "CP-4.3": "順序與運算", "WB-D4-1": "順序與運算", "D1-04": "if 條件", "D1-05": "if 條件", "D1-06": "if 條件", "CP-4.5": "if 條件", "CP-4.6a": "if 條件", "CP-4.6b": "if 條件", "WB-D4-2": "嵌套 if", "D1-08": "while 循環", "D1-09": "while 循環", "D1-10": "while 循環", "CP-4.8": "while 循環", "D1-07": "for 循環", "CP-4.7a": "for 循環", "CP-4.7b": "for 循環", "CP-4.7c": "for 循環", "D2-01": "List 列表", "D2-02": "List 列表", "D2-03": "List 列表", "D2-04": "List 列表", "D2-05": "List 列表", "D2-06": "List 列表", "D2-07": "List 列表", "D2-08": "List 列表", "D2-09": "List 列表", "D2-10": "List 列表", "CP-5.1a": "List 列表", "CP-5.1b": "List 列表", "CP-5.2": "List 列表", "CP-5.3": "List 列表", "CP-5.4": "List 列表", "CP-5.5": "List 列表", "CP-5.6": "List 列表", "CP-5.7": "List 列表", "CP-5.8": "List 列表", "CP-5.9": "List 列表", "WB-D5-1": "List 列表", "WB-D5-2": "List 列表", "WB-D5-3": "List 列表", "WB-D7-1": "List 列表", "WB-D7-2": "List 列表"};
+function getTextbookStructCat(ex) {
+  if (!ex) return TEXTBOOK_STRUCT_CATS[1] || '其他';
+  if (TEXTBOOK_STRUCT_MAP[ex.id]) return TEXTBOOK_STRUCT_MAP[ex.id];
+  const txt = `${ex.title || ''} ${ex.concept || ''}`;
+  if (/二維|2D/i.test(txt)) return TEXTBOOK_STRUCT_CATS.includes('2D List') ? '2D List' : 'List 列表';
+  if (/嵌套.*if|嵌套條件/i.test(txt)) return '嵌套 if';
+  if (/while/i.test(txt)) return TEXTBOOK_STRUCT_CATS.includes('while 循環') ? 'while 循環' : 'while／for 循環';
+  if (/for/i.test(txt)) return TEXTBOOK_STRUCT_CATS.includes('for 循環') ? 'for 循環' : 'while／for 循環';
+  if (/列表|陣列|List/i.test(txt)) return TEXTBOOK_STRUCT_CATS.includes('List 列表') ? 'List 列表' : '數據結構';
+  if (/if|條件|選擇/i.test(txt)) return TEXTBOOK_STRUCT_CATS.includes('if 條件') ? 'if 條件' : '嵌套 if';
+  return TEXTBOOK_STRUCT_CATS[1] || '其他';
 }

@@ -73,7 +73,13 @@ function isIdTokenExpiredLocally(tok) {
   if (!tok) return true;
   const info = decodeJwtPayload(tok);
   if (!info || !info.exp) return true;
-  return (Number(info.exp) * 1000) <= (Date.now() + 15000);
+  const durMs = (typeof SESSION_DURATION_MS !== 'undefined') ? SESSION_DURATION_MS : (2 * 60 * 60 * 1000);
+  try {
+    const loginAt = Number(sessionStorage.getItem(typeof SESSION_LOGIN_AT_KEY !== 'undefined' ? SESSION_LOGIN_AT_KEY : 'hkdse_py_t1_login_at') || 0);
+    if (loginAt > 0 && Date.now() >= (loginAt + durMs)) return true;
+  } catch (e) {}
+  const sessionExpMs = info.iat ? (Number(info.iat) * 1000 + durMs) : ((Number(info.exp) + 3600) * 1000);
+  return sessionExpMs <= (Date.now() + 15000);
 }
 
 async function callCloudGrader(payload) {

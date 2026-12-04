@@ -218,6 +218,7 @@ async function handleGoogleCredentialResponse(response) {
     idToken: response.credential || ''
   };
   applyLoggedInUser(profile);
+  startSessionTimer(true);
   closeLoginModal();
   showToast(`歡迎回來，${cleanName}`);
   if (window.MascotOEI) window.MascotOEI.react('welcome', `哈囉 ${cleanName}！一齊開始寫 Python！`);
@@ -282,6 +283,8 @@ function signOutUser() {
   try {
     localStorage.removeItem(ACTIVE_USER_KEY);
     sessionStorage.removeItem('hkdse_py_id_token');
+    sessionStorage.removeItem(typeof SESSION_LOGIN_AT_KEY !== 'undefined' ? SESSION_LOGIN_AT_KEY : 'hkdse_py_t1_login_at');
+    stopSessionTimer();
   } catch (e) {}
 
   const tSel = document.getElementById('homeTeacherStudentSelect');
@@ -759,6 +762,7 @@ function renderHomeLeaderboards(lbs, myRank) {
 
 // --- Tab Navigation (No Blank Page + Auto-Jump to First Uncompleted Question) ---
 async function switchTab(tabName) {
+  document.body.dataset.tab = state.tab;
   state.tab = tabName;
   state.filter = 'all';
 
@@ -1129,7 +1133,7 @@ async function renderCodingWorkbench(q) {
     ? `第 ${tbIdx >= 0 ? tbIdx + 1 : 1} 題 · ${shortenCatalogTitle(q.title)}`
     : `${chIdx >= 0 ? chIdx + 1 : (q.tier || 1)}. ${String(q.title || '').replace(/^程度[一二三四五六1-6][：:]\s*/, '')}`;
   document.getElementById('codeTitle').textContent = cleanTitle;
-  document.getElementById('codePrompt').textContent = isTb ? (q.taskPrompt || q.concept || '') : (q.prompt || '');
+  document.getElementById('codePrompt').innerHTML = renderPromptHtml(isTb ? (q.taskPrompt || q.concept || '') : (q.prompt || ''));
   document.getElementById('codeFilename').textContent = isTb ? 'solution.py' : `${q.lcode || q.id}_${q.tier || 1}.py`;
   document.getElementById('codePassedBadge').classList.toggle('hidden', !passed);
   document.getElementById('codeNextBtn')?.classList.toggle('hidden', !passed);
@@ -1228,6 +1232,7 @@ async function renderCodingWorkbench(q) {
 }
 
 function updateLineNumbers() {
+  try { const _q = getActiveQuestion(); const _ed = document.getElementById('codeEditor'); if (_q && _ed) { pushEditorHistory(_q.id, _ed.value); localStorage.setItem('pl_t1_draft_' + _q.id, _ed.value); } } catch (e) {}
   const editor = document.getElementById('codeEditor');
   const gutter = document.getElementById('lineNumbers');
   if (!editor || !gutter) return;
@@ -1270,15 +1275,56 @@ function toggleHint() {
   if (!hidden && window.MascotOEI) window.MascotOEI.react('hint');
 }
 
+const _editorUndoMap = {};
+
+function pushEditorHistory(qid, val) {
+  if (!qid) return;
+  if (!_editorUndoMap[qid]) _editorUndoMap[qid] = [];
+  const stack = _editorUndoMap[qid];
+  if (stack.length && stack[stack.length - 1] === val) return;
+  stack.push(val);
+  if (stack.length > 40) stack.shift();
+}
+
+function undoCode() {
+  const q = getActiveQuestion();
+  const editor = document.getElementById('codeEditor');
+  if (!q || !editor) return;
+  const stack = _editorUndoMap[q.id] || [];
+  while (stack.length > 1 && stack[stack.length - 1] === editor.value) {
+    stack.pop();
+  }
+  if (stack.length > 0 && stack[stack.length - 1] !== editor.value) {
+    const prev = stack.pop();
+    editor.value = prev;
+    markAuditSystemFill(editor.value);
+    updateLineNumbers();
+    saveDraft(state.tab === 'textbook' ? 'tb' : 'code', q.id, prev);
+    showToast('已復原上一步程式碼');
+  } else {
+    showToast('目前沒有可復原的紀錄', true);
+  }
+}
+
 function resetCode() {
   const q = getActiveQuestion();
   if (!q) return;
-  clearDraft(state.tab, q.id);
   const editor = document.getElementById('codeEditor');
-  editor.value = q.starter || '';
-  markAuditSystemFill(editor.value);
-  updateLineNumbers();
-  showToast('已重設程式碼');
+  const curVal = editor ? (editor.value || '') : '';
+  const starterVal = q.starter || '';
+  if (curVal.trim() && curVal.trim() !== starterVal.trim()) {
+    if (!window.confirm('確定要重設成初始程式碼嗎？\n（如不小心按錯，重設後仍可按「↶ 復原」救回）')) {
+      return;
+    }
+    pushEditorHistory(q.id, curVal);
+  }
+  clearDraft(state.tab, q.id);
+  if (editor) {
+    editor.value = starterVal;
+    markAuditSystemFill(editor.value);
+    updateLineNumbers();
+  }
+  showToast('已重設程式碼（按「↶ 復原」可救回）');
 }
 
 // --- Upgraded Interactive Dry-Run ---
@@ -1429,7 +1475,7 @@ async function runCode(isSubmit) {
 
   const astRes = checkCodeAst(code, isTb ? [] : (q.forbiddenCalls || []));
   if (astRes.syntax_error) {
-    outEl.textContent = astRes.syntax_error;
+    outEl.textContent = formatBilingualPyError(astRes.syntax_error);
     setBadge('語法錯誤', 'err');
     playError();
     if (window.MascotOEI) window.MascotOEI.react('ast_warn');
@@ -1448,7 +1494,7 @@ async function runCode(isSubmit) {
     setBadge('執行中', 'info');
     if (window.MascotOEI) window.MascotOEI.react('run', '全速執行你嘅 Python 程式中，請稍候...', 8000);
     const res = await runPythonCode(code, stdinVal, isTb ? '' : (q.checkFile || ''));
-    outEl.textContent = res.ok ? (res.output || '（執行成功，無輸出）') : `執行錯誤：${res.error}`;
+    outEl.textContent = res.ok ? (res.output || '（執行成功，無輸出）') : `執行錯誤：\n${formatBilingualPyError(res.error)}`;
     setBadge(res.ok ? '執行完成' : '執行錯誤', res.ok ? 'info' : 'err');
     if (isTb) {
       document.getElementById('diffActual').textContent = res.ok ? res.output : res.error;
@@ -1474,7 +1520,7 @@ async function runCode(isSubmit) {
   try {
   if (isTb) {
     const res = await runPythonCode(code, q.stdin || '');
-    outEl.textContent = res.ok ? (res.output || '（無輸出）') : `執行錯誤：${res.error}`;
+    outEl.textContent = res.ok ? (res.output || '（無輸出）') : `執行錯誤：\n${formatBilingualPyError(res.error)}`;
     document.getElementById('diffActual').textContent = res.ok ? res.output : res.error;
 
     const tbFlags = [...(astRes.ai_flags || [])];
@@ -1576,9 +1622,14 @@ async function runCode(isSubmit) {
       if (window.MascotOEI) window.MascotOEI.react('alert', (cloudRes && cloudRes.message) || '雲端連線異常，請稍後再試。');
       return;
     }
-    outEl.textContent = (cloudRes.details || []).map((d) =>
-      `測試 #${d.idx}: ${d.ok ? 'PASS ✓' : 'FAIL ✗'}\n  實際輸出: ${d.actual || '（無輸出）'}`
-    ).join('\n\n');
+    outEl.textContent = (cloudRes.details || []).map((d) => {
+      const tObj = tests[(d.idx || 1) - 1] || {};
+      const rawIn = String(tObj.stdin || '').trim();
+      const inDisp = rawIn ? rawIn.split('\n').join(' , ') : '（無輸入）';
+      const hasErr = Boolean(errors[(d.idx || 1) - 1]);
+      const actDisp = hasErr ? formatBilingualPyError(d.actual) : (d.actual || '（無輸出）');
+      return `測試 #${d.idx}: ${d.ok ? 'PASS ✓' : 'FAIL ✗'}\n  測試輸入: ${inDisp}\n  實際輸出: ${actDisp}`;
+    }).join('\n\n');
 
     if (cloudRes.passed) {
       state.completed[q.id] = true;
@@ -2261,7 +2312,7 @@ function bindSecurityAndErgonomics() {
       if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key && (e.key.length === 1 || e.key === 'Enter' || e.key === 'Backspace')) {
         _silentAudit.keystrokes += 1;
       }
-      if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'v' && !isTeacherUser()) {
+      if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'v' && !isTeacherUser() && state.tab !== 'graded') {
         e.preventDefault();
         if (e.repeat) return;
         _silentAudit.pasteAttempts += 1;
@@ -2274,7 +2325,7 @@ function bindSecurityAndErgonomics() {
 
     ['paste', 'drop'].forEach((ev) => {
       el.addEventListener(ev, (e) => {
-        if (isTeacherUser()) return;
+        if (isTeacherUser() || state.tab === 'graded') return;
         e.preventDefault();
         _silentAudit.pasteAttempts += 1;
         const q = getActiveQuestion();
@@ -2309,7 +2360,7 @@ function bindSecurityAndErgonomics() {
 
   document.querySelectorAll('.no-select-stem').forEach((el) => {
     ['copy', 'cut', 'contextmenu'].forEach((ev) => {
-      el.addEventListener(ev, (e) => { if (!isTeacherUser()) e.preventDefault(); });
+      el.addEventListener(ev, (e) => { if (!isTeacherUser() && state.tab !== 'graded') e.preventDefault(); });
     });
   });
 }
@@ -2343,6 +2394,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const bootTok = getIdToken();
   if (saved && saved.email && bootTok && !isIdTokenExpiredLocally(bootTok)) {
     applyLoggedInUser(saved);
+    startSessionTimer(false);
     loadCloudProgressByEmail(saved.email);
     ensureModuleQuestionsLoaded('quest', false, true);
     prefetchAllModulesInBackground();
@@ -2696,4 +2748,197 @@ function renderSandboxDryRunTable() {
     const valStr = typeof v === 'string' ? `"${v}"` : JSON.stringify(v);
     return `<tr class="hairline-b"><td class="py-1.5 pr-2 font-semibold" style="color: var(--ink-primary);">${escapeHtml(k)}</td><td class="py-1.5" style="color: var(--accent-cyan-ink);">${escapeHtml(valStr)}</td></tr>`;
   }).join('');
+}
+
+function renderPromptHtml(raw) {
+  const txt = String(raw || '').replace(/\r\n/g, '\n').trim();
+  if (!txt) return '';
+  const fmtInline = (s) => {
+    let out = escapeHtml(s);
+    out = out.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+    out = out.replace(/`([^`]+)`/g, '<code class="t-mono px-1 py-0.5 rounded text-[12px]" style="background: var(--bg-well); color: var(--ink-primary);">$1</code>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold">$1</strong>');
+    return out;
+  };
+  const lines = txt.split('\n');
+  const blocks = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) { i++; continue; }
+    if (line.startsWith('|') && i + 1 < lines.length && /^\|[\s:\-|]+\|$/.test(lines[i + 1].trim())) {
+      const parseCells = (ln) => ln.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+      const headers = parseCells(lines[i]);
+      i += 2;
+      const bodyRows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        bodyRows.push(parseCells(lines[i]));
+        i++;
+      }
+      const thHtml = headers.map((h) => `<th class="px-2.5 py-1.5 text-left font-semibold whitespace-nowrap" style="background: var(--bg-well); border: 1px solid var(--hairline-strong); color: var(--ink-primary);">${fmtInline(h)}</th>`).join('');
+      const trHtml = bodyRows.map((row) => `<tr>${row.map((c) => `<td class="px-2.5 py-1.5 align-top" style="border: 1px solid var(--hairline-strong); color: var(--ink-primary);">${fmtInline(c)}</td>`).join('')}</tr>`).join('');
+      blocks.push(`<div class="overflow-x-auto my-1.5"><table class="w-full border-collapse text-[13px] leading-snug rounded-lg overflow-hidden" style="border: 1px solid var(--hairline-strong);"><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table></div>`);
+      continue;
+    }
+    if (/^[•\-–]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^[•\-–]\s+/.test(lines[i].trim())) {
+        items.push(`<li>${fmtInline(lines[i].trim().replace(/^[•\-–]\s+/, ''))}</li>`);
+        i++;
+      }
+      blocks.push(`<ul class="list-disc pl-5 m-0 space-y-1">${items.join('')}</ul>`);
+      continue;
+    }
+    blocks.push(`<p class="m-0 leading-relaxed">${fmtInline(line)}</p>`);
+    i++;
+  }
+  return blocks.join('');
+}
+
+function formatBilingualPyError(rawErr) {
+  const err = String(rawErr || '').trim();
+  if (!err) return '';
+  let zh = '';
+  const nameMatch = err.match(/NameError:\s*name\s+'([^']+)'\s+is not defined/i);
+  if (/IndentationError/i.test(err)) {
+    if (/expected an indented block/i.test(err)) {
+      zh = '【中文提示：縮排錯誤】if / elif / else / while / for 冒號 (:) 的下一行必須按 Tab（4 個空格）向內縮排。';
+    } else if (/unindent does not match/i.test(err)) {
+      zh = '【中文提示：縮排對齊錯誤】此行縮排格數與外層 if / else 未對齊，請檢查空格數量（每層 4 格）。';
+    } else {
+      zh = '【中文提示：縮排錯誤】請檢查每一層縮排是否整齊（每層 4 個空格，避免混用空格與 Tab）。';
+    }
+  } else if (/TabError/i.test(err)) {
+    zh = '【中文提示：縮排符號混用】混用了 Tab 與空白鍵縮排，請統一使用 4 個空格。';
+  } else if (/SyntaxError/i.test(err)) {
+    if (/expected ':'/i.test(err)) {
+      zh = '【中文提示：語法錯誤】if / elif / else / while / for 行尾漏了冒號「:」。';
+    } else if (/unterminated string|EOL while scanning/i.test(err)) {
+      zh = '【中文提示：字串引號未閉合】請檢查雙引號 "..." 或單引號是否成對出現。';
+    } else if (/was never closed|unmatched/i.test(err)) {
+      zh = '【中文提示：括號未成對】請檢查圓括號 ( ) 或方括號 [ ] 是否有漏寫右括號。';
+    } else {
+      zh = '【中文提示：語法錯誤】常見原因：漏了冒號「:」、比較相等誤寫成「=」（應為「==」）、引號或括號未成對，或 elif / else 縮排錯位。';
+    }
+  } else if (nameMatch) {
+    zh = `【中文提示：變量名稱未定義】找不到變量或函式「${nameMatch[1]}」，請檢查串字、大小寫，或是否在該條件分支內尚未設定此變量。`;
+  } else if (/UnboundLocalError/i.test(err)) {
+    zh = '【中文提示：變量尚未賦值】程式嘗試讀取某變量前未有先給它數值，請檢查所有分支是否都有為該變量賦值。';
+  } else if (/TypeError/i.test(err)) {
+    zh = '【中文提示：數據類型錯誤】不能將文字 (str) 與數字 (int/float) 直接運算或比較，請檢查是否漏了 int() / float() / str() 轉換。';
+  } else if (/ValueError/i.test(err)) {
+    zh = '【中文提示：數值轉換錯誤】無法將輸入文字轉成數字，請檢查 int(input()) / float(input()) 與測試輸入順序是否一致。';
+  } else if (/EOFError/i.test(err)) {
+    zh = '【中文提示：輸入次數過多】程式呼叫 input() 的次數多於測試輸入行數，請檢查是否多寫了 input()（或在無效分支不應讀取額外輸入）。';
+  } else if (/ZeroDivisionError/i.test(err)) {
+    zh = '【中文提示：除以零錯誤】除數不可為 0，請先用 if 檢查分母不為 0。';
+  } else if (/IndexError/i.test(err)) {
+    zh = '【中文提示：索引超出範圍】存取列表或字串的位置超出了現有長度（記住 Python 索引由 0 開始）。';
+  } else if (/KeyError/i.test(err)) {
+    zh = '【中文提示：找不到鍵值】字典中不存在指定的鍵，請檢查拼寫。';
+  } else if (/AttributeError/i.test(err)) {
+    zh = '【中文提示：屬性或方法錯誤】該數據類型不支援此方法，請檢查方法名稱是否拼寫正確。';
+  } else {
+    zh = '【中文提示：程式執行錯誤】請對照上方英文錯誤行號檢查語法、縮排及變量類型。';
+  }
+  return `${err}\n${zh}`;
+}
+
+// --- 2-Hour Auto-Logout & 5-Minute Save Warning ---
+let _sessionTickTimer = null;
+let _sessionWarnShown = false;
+
+function saveSessionDraftNow(silent = false) {
+  try {
+    const q = getActiveQuestion();
+    const ed = document.getElementById('codeEditor');
+    if (q && ed && (state.tab === 'graded' || state.tab === 'textbook')) {
+      saveDraft(state.tab === 'textbook' ? 'tb' : 'code', q.id, ed.value || '');
+      localStorage.setItem('pl_t1_draft_' + q.id, ed.value || '');
+    }
+    const dr = document.getElementById('drAnsInput');
+    if (q && dr && state.tab === 'graded' && q.type === 'dryrun') {
+      saveDraft('dr', q.id, dr.value || '');
+    }
+    const sb = document.getElementById('sandboxEditor');
+    if (sb) localStorage.setItem('pl_t1_sandbox_code', sb.value || '');
+    const sbIn = document.getElementById('sandboxStdin');
+    if (sbIn) localStorage.setItem('pl_t1_sandbox_stdin', sbIn.value || '');
+    if (!silent) {
+      showToast('已儲存目前程式碼草稿！請記得按「提交評分」同步至雲端。');
+      closeSessionWarnModal();
+    }
+  } catch (e) {}
+}
+
+function closeSessionWarnModal() {
+  document.getElementById('sessionWarnModal')?.classList.add('hidden');
+}
+
+function reloginFromSessionWarn() {
+  saveSessionDraftNow(true);
+  closeSessionWarnModal();
+  openLoginModal();
+}
+
+function stopSessionTimer() {
+  if (_sessionTickTimer) {
+    clearInterval(_sessionTickTimer);
+    _sessionTickTimer = null;
+  }
+  _sessionWarnShown = false;
+  closeSessionWarnModal();
+}
+
+function startSessionTimer(resetLoginTime = false) {
+  stopSessionTimer();
+  const key = (typeof SESSION_LOGIN_AT_KEY !== 'undefined') ? SESSION_LOGIN_AT_KEY : 'hkdse_py_t1_login_at';
+  const durMs = (typeof SESSION_DURATION_MS !== 'undefined') ? SESSION_DURATION_MS : (2 * 60 * 60 * 1000);
+  const warnMs = (typeof SESSION_WARN_BEFORE_MS !== 'undefined') ? SESSION_WARN_BEFORE_MS : (5 * 60 * 1000);
+
+  let loginAt = 0;
+  try {
+    if (resetLoginTime) {
+      loginAt = Date.now();
+      sessionStorage.setItem(key, String(loginAt));
+    } else {
+      loginAt = Number(sessionStorage.getItem(key) || 0);
+      if (!loginAt) {
+        loginAt = Date.now();
+        sessionStorage.setItem(key, String(loginAt));
+      }
+    }
+  } catch (e) {
+    loginAt = Date.now();
+  }
+
+  const tick = () => {
+    if (!state.student || !state.student.email) {
+      stopSessionTimer();
+      return;
+    }
+    const remaining = (loginAt + durMs) - Date.now();
+    if (remaining <= 0) {
+      saveSessionDraftNow(true);
+      stopSessionTimer();
+      signOutUser();
+      showToast('已登入滿 2 小時，系統已自動儲存草稿並登出，請重新登入。', true);
+      return;
+    }
+    if (remaining <= warnMs) {
+      const totalSec = Math.max(0, Math.ceil(remaining / 1000));
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const ss = String(totalSec % 60).padStart(2, '0');
+      const cdEl = document.getElementById('sessionWarnCountdown');
+      if (cdEl) cdEl.textContent = `${mm}:${ss}`;
+      if (!_sessionWarnShown) {
+        _sessionWarnShown = true;
+        document.getElementById('sessionWarnModal')?.classList.remove('hidden');
+        if (window.MascotOEI) window.MascotOEI.react('alert', '仲有 5 分鐘自動登出，記得 Save 程式碼呀！');
+      }
+    }
+  };
+
+  tick();
+  _sessionTickTimer = setInterval(tick, 1000);
 }

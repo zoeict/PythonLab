@@ -17,7 +17,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
-  <link rel="stylesheet" href="./css/styles.css?v=9.1-t1" />
+  <link rel="stylesheet" href="./css/styles.css?v=9.3-t1" />
 </head>
 <body>
 
@@ -394,11 +394,20 @@
 
       </div>
 
-      <!-- Home Bottom-Right Build & Release Info -->
+      <!-- Home Bottom-Right Build & Release Notice -->
       <div class="flex justify-end pt-1">
-        <div class="text-right t-mono text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl" style="color: var(--ink-muted); background: var(--bg-glass); border: 1px solid var(--hairline);">
-          <div>更新資訊：<span id="homeVersionLabel" class="font-semibold" style="color: var(--ink-secondary);">Python Lab V3</span></div>
-          <div>更新時間：<span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-02  08:42:00</span></div>
+        <div class="text-left t-mono text-[11px] leading-relaxed px-3.5 py-2.5 rounded-xl max-w-md space-y-1.5" style="color: var(--ink-muted); background: var(--bg-glass); border: 1px solid var(--hairline);">
+          <div class="flex items-center justify-between gap-4 pb-1 hairline-b">
+            <span>更新資訊：<span id="homeVersionLabel" class="font-semibold" style="color: var(--ink-secondary);">Python Lab V3</span></span>
+            <span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-04  13:45:00</span>
+          </div>
+          <div class="font-semibold" style="color: var(--ink-primary);">最新系統優化：</div>
+          <ul class="m-0 pl-4 space-y-0.5" style="color: var(--ink-secondary);">
+            <li>進行測試輸出時會列出輸入的測試數值</li>
+            <li>列明錯處時新增中文版錯誤解釋</li>
+            <li>延長至兩小時才自動登出，登出前 5 分鐘彈出儲存提醒</li>
+            <li>編輯程式時支援本機自動暫存及「↶ 復原」防誤刪</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -470,7 +479,7 @@
                 <span id="codeChapterMeta" class="t-mono" style="color: var(--ink-muted);"></span>
               </div>
 
-              <p id="codePrompt" class="t-body no-select-stem m-0" style="color: var(--ink-primary);"></p>
+              <div id="codePrompt" class="t-body no-select-stem m-0 space-y-2" style="color: var(--ink-primary);"></div>
 
               <div id="codeHintBox" class="hidden p-3 rounded-xl t-ctrl" style="background: var(--accent-lemon-soft); color: var(--ink-primary);">
                 <span class="font-bold mr-2">提示</span>
@@ -487,7 +496,10 @@
                       <span id="codeFilename" class="code-mono font-semibold text-[13px] text-white">main.py</span>
                       <span id="editorTeacherBadge" class="hidden t-mono px-2 py-0.5 rounded-full font-semibold" style="background: rgba(44, 216, 137, 0.22); color: #6EE7B7;">老師答案已載入</span>
                     </div>
-                    <button type="button" onclick="resetCode()" class="key-chip">重設</button>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" id="undoCodeBtn" onclick="undoCode()" class="key-chip" title="復原上一步（防誤刪）">↶ 復原</button>
+                      <button type="button" onclick="resetCode()" class="key-chip">重設</button>
+                    </div>
                   </div>
 
                   <div class="editor-helper-row px-3.5 py-1.5 flex items-center gap-1.5 flex-wrap" style="background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--editor-border);">
@@ -840,6 +852,25 @@
   </div>
 
   
+
+  <!-- SESSION 5-MINUTE AUTO-LOGOUT WARNING MODAL -->
+  <div id="sessionWarnModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(17,17,17,0.58); backdrop-filter: blur(6px);">
+    <div class="surface-card w-full max-w-sm p-5 space-y-4" style="box-shadow: var(--shadow-float);">
+      <div class="flex items-center justify-between hairline-b pb-3">
+        <h3 class="t-title m-0">即將自動登出，記得 Save！</h3>
+        <span id="sessionWarnCountdown" class="t-mono px-2.5 py-1 rounded-full font-bold text-[12px]" style="background: var(--accent-lemon-soft); color: var(--ink-primary);">05:00</span>
+      </div>
+      <p class="t-body m-0 leading-relaxed" style="color: var(--ink-secondary);">你已登入接近 2 小時，系統將於 <strong class="font-semibold" style="color: var(--ink-primary);">5 分鐘內</strong>自動登出。請立即提交目前題目或儲存草稿，以免遺失程式碼。</p>
+      <div class="flex flex-col gap-2 pt-1">
+        <button type="button" onclick="saveSessionDraftNow(false)" class="btn-primary w-full py-2.5 font-semibold">立即儲存目前草稿（Save）</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="reloginFromSessionWarn()" class="btn-glass flex-1 py-2 t-ctrl font-semibold">重新登入（重設 2 小時）</button>
+          <button type="button" onclick="closeSessionWarnModal()" class="btn-glass px-4 py-2 t-ctrl">稍後</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- COMPACT OEI LEVEL-UP CELEBRATION MODAL -->
   <div id="crystalBadgeOverlay" class="hidden" onclick="if(event.target===this && window.CrystalBadgeEngine) window.CrystalBadgeEngine.close()">
     <div class="cb-card">
@@ -881,13 +912,13 @@
   </div>
 
   <!-- MODULAR SCRIPTS -->
-  <script src="./js/data-curriculum.js?v=9.1-t1" defer></script>
-  <script src="./js/data-practice.js?v=9.1-t1" defer></script>
-  <script src="./js/config.js?v=9.1-t1" defer></script>
-  <script src="./js/api.js?v=9.1-t1" defer></script>
-  <script src="./js/pyodide-engine.js?v=9.1-t1" defer></script>
-  <script src="./js/fx-crystal-badge.js?v=9.1-t1" defer></script>
-  <script src="./js/mascot-oei.js?v=9.1-t1" defer></script>
-  <script src="./js/ui-app.js?v=9.1-t1" defer></script>
+  <script src="./js/data-curriculum.js?v=9.3-t1" defer></script>
+  <script src="./js/data-practice.js?v=9.3-t1" defer></script>
+  <script src="./js/config.js?v=9.3-t1" defer></script>
+  <script src="./js/api.js?v=9.3-t1" defer></script>
+  <script src="./js/pyodide-engine.js?v=9.3-t1" defer></script>
+  <script src="./js/fx-crystal-badge.js?v=9.3-t1" defer></script>
+  <script src="./js/mascot-oei.js?v=9.3-t1" defer></script>
+  <script src="./js/ui-app.js?v=9.3-t1" defer></script>
 </body>
 </html>

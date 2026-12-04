@@ -490,6 +490,7 @@ html[data-theme="dark"] .mcq-opt:hover { border-color: #E6FF00; }
 #toastBox.is-visible { transform: translateY(0); opacity: 1; }
 
 .no-select-stem { user-select: none; -webkit-user-select: none; }
+body[data-tab="graded"] .no-select-stem { user-select: text; -webkit-user-select: text; }
 .hairline-b { border-bottom: 1px solid var(--hairline); }
 .hairline-t { border-top: 1px solid var(--hairline); }
 

@@ -2,9 +2,9 @@
 // PYTHON LAB v7.1 — CONFIG, CONSTANTS & GLOBAL STATE
 // =========================================================================
 const APP_TERM = 't1';
-const APP_VERSION = '2026.12.04-t1-v9.1';
+const APP_VERSION = '2026.12.04-t1-v9.3';
 const APP_VERSION_LABEL = 'Python Lab V3';
-const APP_UPDATED_AT = '2026-12-04  00:18:00';
+const APP_UPDATED_AT = '2026-12-04  13:45:00';
 
 const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxmkM55ieKiKMJOMdbugd3plOSKgNfNeFZjWeZdZOj1ukMFTZCYOaExy_mIrkKUHWME/exec";
 const GOOGLE_CLIENT_ID = "13333491283-9l610elv8e5vqglneb26nq9risf8i11a.apps.googleusercontent.com";
@@ -19,6 +19,9 @@ const GOOGLE_CID_KEY = 'hkdse_py_t1_google_cid';
 const ALLOWED_DOM_KEY = 'hkdse_py_t1_allowed_dom';
 const THEME_KEY = 'pl_t1_theme';
 const SIDEBAR_KEY = 'pl_t1_desktop_sidebar_open';
+const SESSION_LOGIN_AT_KEY = 'hkdse_py_t1_login_at';
+const SESSION_DURATION_MS = 2 * 60 * 60 * 1000;
+const SESSION_WARN_BEFORE_MS = 5 * 60 * 1000;
 
 function getGasUrl() {
   return GAS_WEBAPP_URL;

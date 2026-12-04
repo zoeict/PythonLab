@@ -269,7 +269,9 @@ function signOutUser() {
   state.selectedTargetEmail = '';
   state.userPicked = { graded: false, textbook: false, extra: false };
   state.activeId = { graded: '', textbook: '', extra: '' };
-  state.activeSubCode = '1.1';
+  state.activeSubCode = (PRACTICE_TAXONOMY[0] && PRACTICE_TAXONOMY[0].subs[0]) ? PRACTICE_TAXONOMY[0].subs[0][0] : '';
+  state.bookFilter = '全部';
+  state.drawerSearch = '';
   _lastProfileObj = null;
   _lastProgScores = [0, 0, 0, 0, 0, 0];
   Object.keys(_teacherStudentProgCache).forEach((k) => { delete _teacherStudentProgCache[k]; });
@@ -762,9 +764,10 @@ function renderHomeLeaderboards(lbs, myRank) {
 
 // --- Tab Navigation (No Blank Page + Auto-Jump to First Uncompleted Question) ---
 async function switchTab(tabName) {
-  document.body.dataset.tab = state.tab;
   state.tab = tabName;
+  document.body.dataset.tab = tabName; // v9.12 fix: 原本喺改 tab 之前設定，會落後一個分頁
   state.filter = 'all';
+  state.drawerSearch = ''; // v9.12 fix: 避免上一個分頁的搜尋字眼殘留
 
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     const key = btn.dataset.nav || btn.dataset.mnav;
@@ -832,7 +835,8 @@ function getFullTabList() {
   if (state.tab === 'graded') return (typeof LEVELS !== 'undefined' ? LEVELS : []);
   if (state.tab === 'textbook') {
     const all = (typeof TEXTBOOK_EXAMPLES !== 'undefined' ? TEXTBOOK_EXAMPLES : []);
-    return state.bookFilter === '全部' ? all : all.filter((x) => x.book === state.bookFilter);
+    // v9.12 fix: bookFilter 存的是「程式結構分類」，唔係 book 欄位
+    return state.bookFilter === '全部' ? all : all.filter((x) => getTextbookStructCat(x) === state.bookFilter);
   }
   if (state.tab === 'extra') return getVisiblePracticeBank().filter((q) => !state.activeSubCode || q.subCode === state.activeSubCode);
   return [];
@@ -1204,7 +1208,8 @@ async function renderCodingWorkbench(q) {
   } else {
     ansBadge.classList.add('hidden');
     const effStarter = getEffectiveStarter(q);
-    const draft = loadDraft(state.tab, q.id);
+    let draft = loadDraft(state.tab, q.id);
+    if (draft === null && getTierDiffMode(q) === 1) draft = loadLocalDraft(q.id); // v9.12 fix: 還原本機草稿
     const hasRealDraft = (draft !== null && draft !== undefined && (String(draft).trim().length > 0 || !effStarter));
     const passedCode = (passed && state.passedCode[q.id]) ? state.passedCode[q.id] : null;
     editor.value = hasRealDraft ? draft : (passedCode !== null ? passedCode : effStarter);
@@ -1235,8 +1240,28 @@ async function renderCodingWorkbench(q) {
   }
 }
 
+// v9.12 fix: 本機草稿按帳戶分開儲存，並喺重新整理／重新登入後還原
+function lsDraftKey(qid) {
+  const em = (state.student && state.student.email) ? String(state.student.email).toLowerCase() : '';
+  return em ? ('pl_t1_draft_' + em + '_' + qid) : '';
+}
+
+function loadLocalDraft(qid) {
+  const k = lsDraftKey(qid);
+  if (!k) return null;
+  try { return localStorage.getItem(k); } catch (e) { return null; }
+}
+
 function updateLineNumbers() {
-  try { const _q = getActiveQuestion(); const _ed = document.getElementById('codeEditor'); if (_q && _ed) { pushEditorHistory(_q.id, _ed.value); if (_ed.value && _ed.value.trim()) localStorage.setItem('pl_t1_draft_' + _q.id, _ed.value); } } catch (e) {}
+  try {
+    const _q = getActiveQuestion();
+    const _ed = document.getElementById('codeEditor');
+    if (_q && _ed) {
+      pushEditorHistory(_q.id, _ed.value);
+      const _k = lsDraftKey(_q.id);
+      if (_k && _ed.value && _ed.value.trim() && !(isTeacherUser() && state.teacherShowAnswer)) localStorage.setItem(_k, _ed.value);
+    }
+  } catch (e) {}
   const editor = document.getElementById('codeEditor');
   const gutter = document.getElementById('lineNumbers');
   if (!editor || !gutter) return;
@@ -1303,7 +1328,7 @@ function undoCode() {
     editor.value = prev;
     markAuditSystemFill(editor.value);
     updateLineNumbers();
-    saveDraft(state.tab === 'textbook' ? 'tb' : 'code', q.id, prev);
+    saveDraft(state.tab, q.id, prev); // v9.12 fix: scope 要同 loadDraft 一致
     showToast('已復原上一步程式碼');
   } else {
     showToast('目前沒有可復原的紀錄', true);
@@ -1323,6 +1348,7 @@ function resetCode() {
     pushEditorHistory(q.id, curVal);
   }
   clearDraft(state.tab, q.id);
+  try { const _k = lsDraftKey(q.id); if (_k) localStorage.removeItem(_k); } catch (e) {}
   if (editor) {
     editor.value = starterVal;
     markAuditSystemFill(editor.value);
@@ -2099,9 +2125,10 @@ function buildCatalogHtml() {
             return `<button type="button" data-book="${escapeHtml(c)}" onclick="setBookFilter(this.dataset.book)" class="btn-glass py-1 px-2.5 t-mono ${state.bookFilter === c ? 'is-active' : ''}">${escapeHtml(c)} (${cnt})</button>`;
           }).join('')}
         </div>
-        <input type="text" value="${escapeHtml(state.drawerSearch)}" oninput="setDrawerSearch(this.value)" placeholder="搜尋結構、關鍵字或題目..." class="w-full surface-well px-3 py-2 t-ctrl outline-none" style="color: var(--ink-primary);" />
-        <div class="space-y-1.5">${listHtml}</div>
-      `
+        <input type="text" data-cat-search="1" value="${escapeHtml(state.drawerSearch)}" oninput="onCatalogSearch(this)" placeholder="搜尋結構、關鍵字或題目..." class="w-full surface-well px-3 py-2 t-ctrl outline-none" style="color: var(--ink-primary);" />
+        <div data-cat-list="1" class="space-y-1.5">${listHtml}</div>
+      `,
+      listHtml
     };
   }
 
@@ -2166,6 +2193,16 @@ function onCatalogSearch(inp) {
   } else {
     renderCatalogIntoTargets();
   }
+}
+
+// v9.12 fix: 課本例題目錄的分類按鈕及搜尋框原本呼叫咗未定義的 setBookFilter / setDrawerSearch
+function setBookFilter(cat) {
+  setTextbookBookFilter(cat || '全部');
+  renderCatalogIntoTargets();
+}
+
+function setDrawerSearch(val) {
+  onCatalogSearch(val);
 }
 
 function setTextbookBookFilter(book) {
@@ -2862,8 +2899,9 @@ function saveSessionDraftNow(silent = false) {
     const q = getActiveQuestion();
     const ed = document.getElementById('codeEditor');
     if (q && ed && (state.tab === 'graded' || state.tab === 'textbook')) {
-      saveDraft(state.tab === 'textbook' ? 'tb' : 'code', q.id, ed.value || '');
-      localStorage.setItem('pl_t1_draft_' + q.id, ed.value || '');
+      saveDraft(state.tab, q.id, ed.value || ''); // v9.12 fix: scope 要同 loadDraft 一致
+      const _k = lsDraftKey(q.id);
+      if (_k && ed.value && ed.value.trim()) localStorage.setItem(_k, ed.value);
     }
     const dr = document.getElementById('drAnsInput');
     if (q && dr && state.tab === 'graded' && q.type === 'dryrun') {

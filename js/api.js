@@ -88,9 +88,12 @@ async function callCloudGrader(payload) {
 
   const isGradeReq = payload && (payload.action === 'grade' || payload.action === 'submit_and_grade');
   const idToken = payload.idToken || getIdToken();
+  // v9.12 fix: 每次提交帶一個 reqId；網絡逾時自動重試時，後端唔會重複記錄／重複扣分
+  const reqId = isGradeReq ? (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)) : undefined;
 
   const graderPayload = {
     ...payload,
+    ...(reqId ? { reqId } : {}),
     email: payload.email || (state.student ? state.student.email : ''),
     idToken,
     ...(isGradeReq ? {

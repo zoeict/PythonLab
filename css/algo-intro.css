@@ -711,7 +711,3 @@ html[data-theme="dark"] .algo-intro-nav-next:hover {
     inset: 6px;
   }
 }
-
-/* v9.18 */
-.algo-intro-btn { border-radius: 8px; }
-.algo-intro-action-pill, .algo-intro-hud-badge, .algo-intro-step-num { letter-spacing: 0.02em; }

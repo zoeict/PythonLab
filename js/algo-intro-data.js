@@ -5,7 +5,7 @@
 // =========================================================================
 window.ALGO_INTRO_LESSONS = {
   "1": {
-    title: "L01 順序結構與變量交換",
+    title: "L01 順序結構與變量交換（Swap）",
     subtitle: "Ch.1 · 記憶體槽位與 temp 暫存方塊",
     view: { unit: 76, ox: 265, oy: 195 },
     code: [
@@ -18,7 +18,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "設定 a, b",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "a = 5, b = 9",
         title: "配置兩個記憶體槽位放入初始值",
         desc: "程式順序執行第 1–2 行，分別將整數 5 放入變量槽 a，將整數 9 放入變量槽 b；暫存槽 temp 暫時未有數值。",
@@ -32,7 +32,7 @@ window.ALGO_INTRO_LESSONS = {
         ],
         pills: [{ x: 0.5, z: 0.7, text: "a ← 5", tone: "primary" }, { x: 2.5, z: 0.7, text: "b ← 9", tone: "cyan" }],
         ctx: {
-          title: "記憶體追蹤表",
+          title: "記憶體追蹤表（Trace Table）",
           pill: "Step 1",
           rows: [
             { k: "變量 a", v: "5", active: true },
@@ -44,7 +44,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "備份到 temp",
-        badge: "備份",
+        badge: "BACKUP",
         stagePill: "temp = a (5)",
         title: "先把 a 的數值備份到 temp",
         desc: "執行 temp = a，把 5 複製一份送到暫存槽 temp 保護起來，現在 a 已經可以安全改寫。",
@@ -59,7 +59,7 @@ window.ALGO_INTRO_LESSONS = {
         links: [{ from: [0.5, 0.5, 0.6], to: [4.5, 0.5, 0.7], arc: 55, active: true }],
         pills: [{ x: 4.5, z: 0.9, text: "備份 5 到 temp", tone: "primary" }],
         ctx: {
-          title: "記憶體追蹤表",
+          title: "記憶體追蹤表（Trace Table）",
           pill: "Step 2",
           rows: [
             { k: "變量 a", v: "5", active: false },
@@ -71,7 +71,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "覆寫 a",
-        badge: "賦值",
+        badge: "ASSIGN",
         stagePill: "a = b (9)",
         title: "將 b 的數值 9 放入 a",
         desc: "執行 a = b，9 從 b 沿弧線複製並覆寫進 a；此時 a 和 b 暫時都是 9，但 5 仍安穩留在 temp。",
@@ -86,7 +86,7 @@ window.ALGO_INTRO_LESSONS = {
         links: [{ from: [2.5, 0.5, 0.6], to: [0.5, 0.5, 0.7], arc: 44, active: true }],
         pills: [{ x: 0.5, z: 0.9, text: "a 變成 9", tone: "primary" }],
         ctx: {
-          title: "記憶體追蹤表",
+          title: "記憶體追蹤表（Trace Table）",
           pill: "Step 3",
           rows: [
             { k: "變量 a", v: "9", active: true },
@@ -98,12 +98,12 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "還原到 b",
-        badge: "交換完成",
+        badge: "SWAP DONE",
         stagePill: "a = 9, b = 5",
         title: "把 temp 備份的 5 放回 b 完成交換",
         desc: "最後執行 b = temp，將 temp 中的 5 放回 b。現在 a = 9、b = 5，兩者數值完美對調！",
         calloutLabel: "DSE 常考",
-        calloutText: "追蹤表題常把這三句順序調亂，記緊緊跟箭頭流向就不會出錯。",
+        calloutText: "追蹤表（Trace Table）題常把這三句順序調亂，記緊緊跟箭頭流向就不會出錯。",
         lines: [5],
         blocks: [
           { id: "a", val: 9, sub: "a", x: 0, y: 0, z: 0, state: "done" },
@@ -113,7 +113,7 @@ window.ALGO_INTRO_LESSONS = {
         links: [{ from: [4.5, 0.5, 0.55], to: [2.5, 0.5, 0.75], arc: 44, active: true }],
         pills: [{ x: 2.5, z: 0.9, text: "交換完成：b ← 5", tone: "mint" }],
         ctx: {
-          title: "記憶體追蹤表",
+          title: "記憶體追蹤表（Trace Table）",
           pill: "完成",
           rows: [
             { k: "變量 a", v: "9", active: false },
@@ -142,7 +142,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "輸入分數",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "score = 72",
         title: "準備判斷數值 score = 72",
         desc: "程式讀入 score = 72，準備進入多向選擇結構，由上而下逐一測試條件閘門。",
@@ -157,7 +157,7 @@ window.ALGO_INTRO_LESSONS = {
         ],
         pills: [{ x: 0.5, y: 0.5, z: 0.85, text: "起點：score = 72", tone: "primary" }],
         ctx: {
-          title: "條件求值紀錄",
+          title: "條件求值紀錄（Condition Trace）",
           pill: "score = 72",
           rows: [
             { k: "score >= 80", v: "待檢查", active: false },
@@ -169,7 +169,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "檢查 if",
-        badge: "比較",
+        badge: "COMPARE",
         stagePill: "72 >= 80 → False",
         title: "第一道閘門不成立：跳過 grade = 'A'",
         desc: "測試 72 >= 80 結果為 False，因此不執行第 3 行，程式流向下一道 elif 條件閘門。",
@@ -186,7 +186,7 @@ window.ALGO_INTRO_LESSONS = {
         links: [{ from: [0.8, 0.5, 0.3], to: [2.2, 0.5, 0.35], arc: 16, active: true }],
         pills: [{ x: 2.5, y: 0.5, z: 0.78, text: "72 >= 80 → False", tone: "err" }],
         ctx: {
-          title: "條件求值紀錄",
+          title: "條件求值紀錄（Condition Trace）",
           pill: "分支 1 失敗",
           rows: [
             { k: "score >= 80", v: "False", active: true },
@@ -198,7 +198,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "命中 elif",
-        badge: "分支",
+        badge: "BRANCH",
         stagePill: "72 >= 60 → True",
         title: "第二道閘門成立！進入 grade = 'B'",
         desc: "測試 72 >= 60 結果為 True，流程立即轉向右側執行 grade = 'B'。",
@@ -218,7 +218,7 @@ window.ALGO_INTRO_LESSONS = {
         ],
         pills: [{ x: 4.5, y: 2.5, z: 0.9, text: "輸出 grade = 'B'", tone: "primary" }],
         ctx: {
-          title: "條件求值紀錄",
+          title: "條件求值紀錄（Condition Trace）",
           pill: "命中 elif",
           rows: [
             { k: "score >= 80", v: "False", active: false },
@@ -230,7 +230,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "離開結構",
-        badge: "完成",
+        badge: "DONE",
         stagePill: "grade = 'B'",
         title: "完成選擇並繼續執行後續程式",
         desc: "整組 if...elif...else 只會走通一條路徑，最終保留唯一結果 grade = 'B'。",
@@ -245,7 +245,7 @@ window.ALGO_INTRO_LESSONS = {
         ],
         pills: [{ x: 4.5, y: 2.5, z: 0.8, text: "唯一路徑：'B'", tone: "mint" }],
         ctx: {
-          title: "條件求值紀錄",
+          title: "條件求值紀錄（Condition Trace）",
           pill: "完成",
           rows: [
             { k: "最終 grade", v: "'B'", active: true },
@@ -275,7 +275,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "讀入輸入",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "age=16, member=True",
         title: "準備兩項條件數據",
         desc: "輸入 age = 16 與 is_member = True，準備先過外層閘門，再進內層閘門。",
@@ -301,7 +301,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "通過外層",
-        badge: "外層 if",
+        badge: "OUTER IF",
         stagePill: "16 >= 12 → True",
         title: "通過外層閘門，進入內層縮排區",
         desc: "age >= 12 為 True，程式進入第 4 行檢查內層條件；外層的 else（fee = 20）直接變暗略過。",
@@ -328,7 +328,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "通過內層",
-        badge: "內層 if",
+        badge: "INNER IF",
         stagePill: "fee = 40",
         title: "內層條件成立：設定會員優惠價 fee = 40",
         desc: "檢查 is_member == True 成立，執行 8 格縮排的 fee = 40，並跳過內層 else（fee = 60）。",
@@ -358,7 +358,7 @@ window.ALGO_INTRO_LESSONS = {
   },
 
   "3": {
-    title: "L03 while 條件循環與結束值",
+    title: "L03 while 條件循環與結束值（Sentinel）",
     subtitle: "Ch.3 · 前測循環軌道與累加器",
     view: { unit: 70, ox: 250, oy: 170 },
     code: [
@@ -372,7 +372,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "初始化",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "total = 0, num = 10",
         title: "累加器歸零並讀入第一個數值",
         desc: "先把 total 設為 0，再在循環外預先讀入第一個數 num = 10（預讀輸入），準備進入 while 判斷。",
@@ -386,19 +386,19 @@ window.ALGO_INTRO_LESSONS = {
         ],
         pills: [{ x: 2.7, z: 0.85, text: "輸入流：[10, 20, -1]", tone: "cyan" }],
         ctx: {
-          title: "循環追蹤表",
+          title: "循環追蹤表（Trace Table）",
           pill: "循環前",
           rows: [
             { k: "total", v: "0", active: true },
             { k: "num", v: "10", active: true },
             { k: "num != -1", v: "待檢", active: false }
           ],
-          note: "結束值-1 不應計入總和。"
+          note: "結束值（Sentinel）-1 不應計入總和。"
         }
       },
       {
         short: "第 1 輪",
-        badge: "第 1 次循環",
+        badge: "LOOP #1",
         stagePill: "total = 10",
         title: "10 != -1 成立：累加 10 並讀入下一個數 20",
         desc: "條件成立，執行 total = 0 + 10 變成 10，接著在循環尾再讀入下一個輸入 num = 20。",
@@ -413,7 +413,7 @@ window.ALGO_INTRO_LESSONS = {
         links: [{ from: [2.7, 0.5, 0.55], to: [0.5, 0.5, 0.7], arc: 42, active: true }],
         pills: [{ x: 0.5, z: 0.9, text: "total = 0 + 10", tone: "primary" }],
         ctx: {
-          title: "循環追蹤表",
+          title: "循環追蹤表（Trace Table）",
           pill: "第 1 輪",
           rows: [
             { k: "total", v: "10", active: true },
@@ -425,7 +425,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "第 2 輪",
-        badge: "第 2 次循環",
+        badge: "LOOP #2",
         stagePill: "total = 30",
         title: "20 != -1 成立：累加 20，再讀入結束值 -1",
         desc: "條件再次成立，total 更新為 10 + 20 = 30；循環尾讀入最後一個輸入 num = -1。",
@@ -440,7 +440,7 @@ window.ALGO_INTRO_LESSONS = {
         links: [{ from: [2.7, 0.5, 0.55], to: [0.5, 0.5, 0.7], arc: 42, active: true }],
         pills: [{ x: 2.7, z: 0.85, text: "讀到結束值 -1！", tone: "err" }],
         ctx: {
-          title: "循環追蹤表",
+          title: "循環追蹤表（Trace Table）",
           pill: "第 2 輪",
           rows: [
             { k: "total", v: "30", active: true },
@@ -452,12 +452,12 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "跳出輸出",
-        badge: "離開循環",
+        badge: "EXIT",
         stagePill: "輸出 30",
         title: "-1 != -1 為 False：立即離開循環並輸出 30",
         desc: "條件不成立，while 循環終止，程式跳至第 6 行印出 total = 30，成功避開把 -1 計入總和。",
         calloutLabel: "DSE 必記",
-        calloutText: "結束值只用來通知循環停止，絕對不能計入總和或平均數。",
+        calloutText: "結束值（Sentinel Value）只用來通知循環停止，絕對不能計入總和或平均數。",
         lines: [3, 6],
         blocks: [
           { id: "tot", val: 30, sub: "輸出", x: 0, y: 0, z: 0.2, state: "done" },
@@ -466,7 +466,7 @@ window.ALGO_INTRO_LESSONS = {
         ],
         pills: [{ x: 0.5, z: 0.85, text: "print(30)", tone: "mint" }],
         ctx: {
-          title: "循環追蹤表",
+          title: "循環追蹤表（Trace Table）",
           pill: "已結束",
           rows: [
             { k: "num != -1", v: "False（離開）", active: true },
@@ -492,7 +492,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "range(1,5)",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "i ∈ [1, 2, 3, 4]",
         title: "range(1, 5) 產生 1 至 4（不包含 5！）",
         desc: "先將累加器 total 設為 0；range(1, 5) 會依序產生 4 個計數方塊：1、2、3、4，留意終止值 5 不會被包含。",
@@ -508,7 +508,7 @@ window.ALGO_INTRO_LESSONS = {
         ],
         pills: [{ x: 5.5, z: 0.72, text: "total = 0", tone: "cyan" }],
         ctx: {
-          title: "計數追蹤表",
+          title: "計數追蹤表（For Loop）",
           pill: "4 輪",
           rows: [
             { k: "range(1, 5)", v: "1, 2, 3, 4", active: true },
@@ -519,7 +519,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "i = 1",
-        badge: "第 1 次迭代",
+        badge: "ITER 1",
         stagePill: "total = 0 + 1 = 1",
         title: "第 1 輪：i = 1，total 累加為 1",
         desc: "指標停在 i = 1，將 1 加入 total，累加器升至 1。",
@@ -536,7 +536,7 @@ window.ALGO_INTRO_LESSONS = {
         links: [{ from: [0.5, 0.5, 0.75], to: [5.5, 0.5, 0.7], arc: 55, active: true }],
         pills: [{ x: 5.5, z: 0.85, text: "total → 1", tone: "primary" }],
         ctx: {
-          title: "計數追蹤表",
+          title: "計數追蹤表（For Loop）",
           pill: "第 1 / 4 輪",
           rows: [
             { k: "目前 i", v: "1", active: true },
@@ -547,7 +547,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "i = 2, 3",
-        badge: "第 2 至 3 次迭代",
+        badge: "ITER 2-3",
         stagePill: "total = 1 + 2 + 3 = 6",
         title: "第 2–3 輪：依次加上 2 與 3，total 變為 6",
         desc: "循環自動推進 i = 2（total = 3）再到 i = 3（total = 6），已走訪方塊轉為薄荷綠完成狀態。",
@@ -564,7 +564,7 @@ window.ALGO_INTRO_LESSONS = {
         links: [{ from: [2.5, 0.5, 0.75], to: [5.5, 0.5, 0.7], arc: 48, active: true }],
         pills: [{ x: 5.5, z: 0.88, text: "total = 3 + 3 = 6", tone: "primary" }],
         ctx: {
-          title: "計數追蹤表",
+          title: "計數追蹤表（For Loop）",
           pill: "第 3 / 4 輪",
           rows: [
             { k: "目前 i", v: "3", active: true },
@@ -575,7 +575,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "i = 4 輸出",
-        badge: "完成",
+        badge: "DONE",
         stagePill: "輸出 10",
         title: "最後一輪 i = 4：total 達 10 並結束輸出",
         desc: "加上最後一個數 4 後 total = 10；range(1, 5) 已取盡，離開循環執行 print(10)。",
@@ -591,7 +591,7 @@ window.ALGO_INTRO_LESSONS = {
         ],
         pills: [{ x: 5.5, z: 0.9, text: "print(10)", tone: "mint" }],
         ctx: {
-          title: "計數追蹤表",
+          title: "計數追蹤表（For Loop）",
           pill: "完成",
           rows: [
             { k: "執行總輪數", v: "4 輪", active: false },
@@ -619,7 +619,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "建立列表",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "0-based 索引 0..4",
         title: "5 個元素排入索引 0 至 4",
         desc: "Python 列表採用 0-based 索引：第一個元素是 a[0] = 10，最後一個是 a[n - 1] = a[4] = 50。",
@@ -646,7 +646,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "交換首尾",
-        badge: "交換 i=0",
+        badge: "SWAP i=0",
         stagePill: "a[0] ↔ a[4]",
         title: "i = 0：對調 a[0]（10）與 a[4]（50）",
         desc: "透過 temp 互換首尾兩個圓角方塊，50 移至索引 0，10 移至索引 4。",
@@ -674,7 +674,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "交換內側",
-        badge: "交換 i=1",
+        badge: "SWAP i=1",
         stagePill: "a[1] ↔ a[3]",
         title: "i = 1：對調 a[1]（20）與 a[3]（40）",
         desc: "第二輪對調索引 1 與索引 3，中間的 a[2]（30）保持不動，整條陣列完成原地逆序！",
@@ -718,7 +718,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "歸零計數桶",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "freq = [0, 0, 0, 0]",
         title: "先建立全部歸零的頻數陣列 freq",
         desc: "有 1–3 號候選項目，先把 freq[0..3] 全部設為 0，每個槽位就像一個立體點票箱。",
@@ -745,7 +745,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "讀 v = 2",
-        badge: "計數",
+        badge: "COUNT",
         stagePill: "freq[2] → 1",
         title: "第 1 票 v = 2：直接把 freq[2] 加 1",
         desc: "取出 votes[0] = 2，直接跳到索引 2 執行 freq[2] = freq[2] + 1。",
@@ -772,7 +772,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "讀 v = 1, 2, 3",
-        badge: "計數",
+        badge: "COUNT",
         stagePill: "freq = [0, 1, 2, 1]",
         title: "繼續點算 1、2、3 號選票",
         desc: "依次將 freq[1] 加 1、freq[2] 加 1（升至 2）、freq[3] 加 1。",
@@ -799,7 +799,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "統計完成",
-        badge: "完成",
+        badge: "DONE",
         stagePill: "freq[2] = 3 最高",
         title: "最後一票 v = 2：2 號累積 3 票完成統計",
         desc: "freq[2] 增至 3，5 票全部點算完畢：1 號 1 票、2 號 3 票、3 號 1 票。",
@@ -846,7 +846,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "設定目標",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "target = 35, found = False",
         title: "設定搜尋目標 35，旗標 found 設為 False",
         desc: "從索引 i = 0 出發，只要未超界且尚未搵到（found == False），就繼續向右掃描。",
@@ -874,7 +874,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "檢查 i=0",
-        badge: "比較",
+        badge: "COMPARE",
         stagePill: "14 != 35 → i 變 1",
         title: "比較 a[0]（14）：不吻合，i 遞增至 1",
         desc: "14 不等於 35，執行 else 分支 i = i + 1，指標移往下一格。",
@@ -902,7 +902,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "檢查 i=1",
-        badge: "比較",
+        badge: "COMPARE",
         stagePill: "28 != 35 → i 變 2",
         title: "比較 a[1]（28）：仍不吻合，i 遞增至 2",
         desc: "28 不等於 35，同樣走 else 分支將 i 推至 2。",
@@ -930,7 +930,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "命中提早停",
-        badge: "找到",
+        badge: "FOUND",
         stagePill: "a[2] == 35 → 立即停止",
         title: "搵到目標！found 變 True，跳過後面兩格",
         desc: "a[2] == 35 成立，立即將 found 設為 True；下輪 while 判斷 found == False 不成立即停，a[3]、a[4] 完全不用檢查！",
@@ -975,7 +975,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "設初始擂主",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "max_val = a[0] (18)",
         title: "先將第一個元素 a[0] 設為初始最大值",
         desc: "執行 max_val = a[0]（18）。留意切勿把 max_val 寫死為 0，否則遇到全負數陣列就會出錯！",
@@ -1002,7 +1002,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "i=1 刷新",
-        badge: "更新",
+        badge: "UPDATE",
         stagePill: "42 > 18 → 換擂主",
         title: "挑戰者 42 勝出！max_val 更新為 42",
         desc: "檢查 a[1] = 42 > 18 成立，立即刷新 max_val = 42。",
@@ -1029,7 +1029,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "i=2 維持",
-        badge: "保留",
+        badge: "KEEP",
         stagePill: "27 > 42 → False",
         title: "挑戰者 27 落敗，max_val 維持 42",
         desc: "a[2] = 27 沒有大於 42，略過更新，擂主地位不變。",
@@ -1056,7 +1056,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "i=3,4 定勝負",
-        badge: "完成",
+        badge: "DONE",
         stagePill: "最終 max_val = 65",
         title: "65 刷新紀錄並衛冕到最後，輸出 65",
         desc: "i = 3 時 65 > 42 刷新擂主；i = 4 時 31 不敵 65，循環結束印出最大值 65。",
@@ -1099,7 +1099,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "準備插入",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "pos = 2, val = 12",
         title: "在索引 2 插入 12：尾端尚有 1 個空位",
         desc: "陣列容量 6 格（右側紅斜線封口代表上限），目前索引 5 為空（None）。新方塊 12 懸浮在索引 2 上方等待讓位。",
@@ -1127,7 +1127,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "後移 31",
-        badge: "第 1 次移位",
+        badge: "SHIFT #1",
         stagePill: "i = 5: a[5] = a[4]",
         title: "逆序第 1 步：把 31 從索引 4 移至索引 5",
         desc: "執行 a[5] = a[4]，最尾端的 31 率先向右移入空位，清出索引 4。",
@@ -1155,7 +1155,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "後移 25, 19",
-        badge: "第 2 至 3 次移位",
+        badge: "SHIFT #2-3",
         stagePill: "25→a[4], 19→a[3]",
         title: "繼續逆序後移 25 與 19，成功騰出索引 2",
         desc: "i = 4 把 25 移至索引 4，i = 3 把 19 移至索引 3，索引 2 終於空出來！",
@@ -1183,7 +1183,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "落格完成",
-        badge: "已插入",
+        badge: "INSERTED",
         stagePill: "a[2] = 12（已滿 6/6）",
         title: "新方塊 12 落入 a[2]！陣列現已滿載",
         desc: "執行 a[2] = 12，方塊穩妥落入目標槽位；此時 6 格全滿，再插入便會撞上右側斜線容量上限。",
@@ -1227,7 +1227,7 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "準備資料",
-        badge: "初始值",
+        badge: "INIT",
         stagePill: "passed = []",
         title: "載入 4 個分數並建立空白結果列表",
         desc: "我們將掃描 marks 的每一格，只有分數 >= 50 的方塊才會被複製到 passed 列表。",
@@ -1253,7 +1253,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "篩選 45, 78",
-        badge: "篩選",
+        badge: "FILTER",
         stagePill: "78 合格收入",
         title: "45 不合格略過；78 合格加入 passed",
         desc: "i = 0 時 45 < 50 變暗略過；i = 1 時 78 >= 50 亮燈並 append 至 passed。",
@@ -1280,7 +1280,7 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "篩選 32, 90",
-        badge: "完成",
+        badge: "DONE",
         stagePill: "passed = [78, 90]",
         title: "32 略過、90 加入，完成篩選 [78, 90]",
         desc: "i = 2 的 32 淘汰，i = 3 的 90 通過，最終 passed 保留兩個合格分數 [78, 90]。",
@@ -1308,7 +1308,7 @@ window.ALGO_INTRO_LESSONS = {
   },
 
   "11": {
-    title: "L11 邊界測試數據與邏輯除錯",
+    title: "L11 邊界測試數據與邏輯除錯（Debugging）",
     subtitle: "Ch.11 · 正常值、邊界值與無效值三類測試",
     view: { unit: 72, ox: 255, oy: 175 },
     code: [
@@ -1324,9 +1324,9 @@ window.ALGO_INTRO_LESSONS = {
     steps: [
       {
         short: "正常測試",
-        badge: "正常",
+        badge: "NORMAL",
         stagePill: "測試值：75 → Pass",
-        title: "正常數據：輸入 75",
+        title: "正常數據（Normal Data）：輸入 75",
         desc: "75 落在 0–100 範圍內且 >= 50，順利輸出 Pass，驗證主流程正常。",
         calloutLabel: "測試策略",
         calloutText: "只測正常數據不夠！程式最常出錯的位置是「剛好踩在分界線上」的數值。",
@@ -1350,12 +1350,12 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "邊界測試",
-        badge: "邊界",
+        badge: "BOUNDARY",
         stagePill: "測試值：50 → 捉出 > 與 >= 錯誤",
-        title: "邊界數據：輸入 50",
+        title: "邊界數據（Boundary Data）：輸入 50",
         desc: "剛好輸入 50，測試條件是否正確寫成 >= 50（若誤寫成 > 50，50 分會被錯判 Fail！）。",
         calloutLabel: "DSE 必考",
-        calloutText: "邊界數據專用來揭發「差一錯誤」，例如 < 與 <= 混淆。",
+        calloutText: "邊界數據專用來揭發「差一錯誤（Off-by-one Error）」，例如 < 與 <= 混淆。",
         lines: [2, 3, 4],
         blocks: [
           { id: "t1", val: 75, sub: "正常", x: 0, z: 0, state: "done" },
@@ -1376,9 +1376,9 @@ window.ALGO_INTRO_LESSONS = {
       },
       {
         short: "無效測試",
-        badge: "無效數據",
+        badge: "INVALID",
         stagePill: "測試值：101 → Invalid",
-        title: "無效數據：輸入 101",
+        title: "無效數據（Invalid Data）：輸入 101",
         desc: "輸入超界分數 101，確認第 2 行範圍檢驗能擋住異常輸入，並進入第 8 行輸出 Invalid。",
         calloutLabel: "完整覆蓋",
         calloutText: "三類測試數據齊全，才能保證程式所有分支都經過驗證。",

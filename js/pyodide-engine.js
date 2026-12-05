@@ -257,7 +257,7 @@ json.dumps({"steps": _steps, "error": _err}, ensure_ascii=False)
     const parsed = JSON.parse(raw);
     return { ok: !parsed.error, steps: parsed.steps || [], error: parsed.error || '' };
   } catch (e) {
-    return { ok: false, steps: [], error: '空運行 追蹤錯誤：' + String(e.message || e) };
+    return { ok: false, steps: [], error: 'Dry-Run 追蹤錯誤：' + String(e.message || e) };
   }
 }
 

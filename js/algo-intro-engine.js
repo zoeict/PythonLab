@@ -175,7 +175,7 @@
             <div class="algo-intro-bar-left">
               <span class="algo-intro-badge">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                流程動畫
+                3D 流程動畫
               </span>
               <div class="algo-intro-title-group">
                 <h2 class="algo-intro-title" data-ai-title></h2>
@@ -186,14 +186,14 @@
               <button type="button" class="algo-intro-btn" data-ai-replay title="重播本步動畫">重播本步</button>
               <button type="button" class="algo-intro-btn" data-ai-autoplay title="自動播放本課步驟"><span>自動演示</span></button>
               <button type="button" class="algo-intro-btn" data-ai-fullscreen title="放大全螢幕清晰檢視">放大全螢幕</button>
-              <button type="button" class="algo-intro-btn" data-ai-toggle>收合動畫</button>
+              <button type="button" class="algo-intro-btn" data-ai-toggle>收合</button>
             </div>
           </div>
 
           <div class="algo-intro-body">
             <div class="algo-intro-stage-col">
               <div class="algo-intro-canvas-box">
-                <svg class="algo-intro-svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="課題流程動畫">
+                <svg class="algo-intro-svg" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="課題 3D 等距動畫">
                   <defs>
                     <pattern id="aiCapHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
                       <rect width="8" height="8" fill="#DC2626" fill-opacity="0.16" />
@@ -229,7 +229,7 @@
 
               <div class="algo-intro-timeline">
                 <div class="algo-intro-tl-head">
-                  <span class="algo-intro-tl-eyebrow">本課步驟</span>
+                  <span class="algo-intro-tl-eyebrow">IN THIS LESSON · 本課步驟</span>
                   <span class="algo-intro-tl-eyebrow" data-ai-tl-counter></span>
                 </div>
                 <div class="algo-intro-tl-track" data-ai-timeline></div>
@@ -310,7 +310,6 @@
         stopAutoPlay();
         if (isFullscreen) setFullscreen(false);
         setCollapsed(!isCollapsed);
-        try { localStorage.setItem(openPrefKey(), isCollapsed ? '0' : '1'); } catch (err) {}
       });
       mountEl.querySelector('[data-ai-timeline]').addEventListener('click', (e) => {
         const node = e.target.closest('[data-step-idx]');
@@ -320,18 +319,12 @@
       });
     }
 
-    function openPrefKey() {
-      const term = (typeof APP_TERM !== 'undefined' && APP_TERM === 't2') ? 't2' : 't1';
-      return 'pl_' + term + '_algo_intro_open';
-    }
-
     function setCollapsed(flag) {
       isCollapsed = flag;
       const wrap = mountEl && mountEl.querySelector('#algoIntroWrap');
       const btn = mountEl && mountEl.querySelector('[data-ai-toggle]');
       if (wrap) wrap.classList.toggle('is-collapsed', isCollapsed);
-      if (btn) btn.textContent = isCollapsed ? '▶ 播放流程動畫' : '收合動畫';
-      if (btn) btn.classList.toggle('is-primary', isCollapsed);
+      if (btn) btn.textContent = isCollapsed ? '展開動畫' : '收合';
       if (!isCollapsed && currentLesson) renderScene(true);
     }
 
@@ -739,13 +732,13 @@
       const s = steps[currentStepIdx];
 
       // Update In-Canvas Floating HUD Callout Window
-      mountEl.querySelector('[data-ai-hud-badge]').textContent = s.badge || `第 ${currentStepIdx + 1} 步`;
+      mountEl.querySelector('[data-ai-hud-badge]').textContent = s.badge || `STEP ${currentStepIdx + 1}`;
       mountEl.querySelector('[data-ai-hud-formula]').textContent = s.stagePill || s.short;
       mountEl.querySelector('[data-ai-hud-msg]').textContent = s.title;
 
-      mountEl.querySelector('[data-ai-tl-counter]').textContent = `第 ${currentStepIdx + 1} 步／共 ${steps.length} 步`;
-      mountEl.querySelector('[data-ai-step-num]').textContent = `第 ${currentStepIdx + 1} 步／共 ${steps.length} 步`;
-      mountEl.querySelector('[data-ai-action-badge]').textContent = s.badge || '步驟';
+      mountEl.querySelector('[data-ai-tl-counter]').textContent = `Step ${currentStepIdx + 1} of ${steps.length}`;
+      mountEl.querySelector('[data-ai-step-num]').textContent = `STEP ${currentStepIdx + 1} / ${steps.length}`;
+      mountEl.querySelector('[data-ai-action-badge]').textContent = s.badge || 'STEP';
       mountEl.querySelector('[data-ai-step-title]').textContent = s.title;
       mountEl.querySelector('[data-ai-step-desc]').textContent = s.desc;
       mountEl.querySelector('[data-ai-callout-label]').textContent = s.calloutLabel || '核心概念';
@@ -798,18 +791,12 @@
         currentChapter = key;
         currentLesson = lesson;
         liveBlocks = [];
-        // v9.18：標題用返目錄嘅課題編號（例如 L36），副標題唔再顯示 Ch.N
-        const les = (typeof getLessonByCh === 'function') ? getLessonByCh(ch) : null;
-        let aiTitle = String(lesson.title || '');
-        if (les && les.lcode) aiTitle = aiTitle.replace(/^L\d+\s*/, les.lcode + ' ');
-        mountEl.querySelector('[data-ai-title]').textContent = aiTitle;
-        mountEl.querySelector('[data-ai-subtitle]').textContent = String(lesson.subtitle || '').replace(/^Ch\.\s*[\d.]+\s*[·・]\s*/, '');
+        mountEl.querySelector('[data-ai-title]').textContent = lesson.title;
+        mountEl.querySelector('[data-ai-subtitle]').textContent = lesson.subtitle || '';
 
         if (!visitedChapters.has(key)) {
           visitedChapters.add(key);
-          let openPref = '0';
-          try { openPref = localStorage.getItem(openPrefKey()) || '0'; } catch (err) {}
-          setCollapsed(openPref !== '1'); // v9.18：預設收合，編程區一入頁就見到
+          setCollapsed(false);
         }
         goToStep(0);
       }

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'python-lab-t1-v9-17';
-const ASSET_VER = '?v=9.17-t1';
+const CACHE_NAME = 'python-lab-t1-v9-18';
+const ASSET_VER = '?v=9.18-t1';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -34,6 +34,16 @@ const STATIC_ASSETS = [
   './assets/img/oei/sleep.gif',
   './assets/img/oei/dizzy.gif',
   './assets/img/oei/angry.gif',
+  './assets/img/oei/oei-0.webp',
+  './assets/img/oei/oei-1.webp',
+  './assets/img/oei/oei-2.webp',
+  './assets/img/oei/oei-3.webp',
+  './assets/img/oei/oei-4.webp',
+  './assets/img/oei/oei-5.webp',
+  './assets/img/oei/oei-6.webp',
+  './assets/img/oei/oei-7.webp',
+  './assets/img/oei/oei-8.webp',
+  './assets/img/oei/oei-logo.webp',
   './assets/img/flowcharts/fc-01-cube.svg',
   './assets/img/flowcharts/fc-02-ab-branch.svg',
   './assets/img/flowcharts/fc-03-pass-fail.svg',

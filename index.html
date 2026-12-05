@@ -6,19 +6,19 @@
   <meta name="theme-color" content="#111111" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Python Lab" />
-  <title>Python Lab</title>
+  <meta name="apple-mobile-web-app-title" content="oei 程式實驗室" />
+  <title>oei 程式實驗室</title>
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/img/icons/favicon-32x32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/img/icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Wittgenstein:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Noto+Serif+TC:wght@700;900&family=Wittgenstein:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
-  <link rel="stylesheet" href="./css/styles.css?v=9.17-t1" />
-  <link rel="stylesheet" href="./css/algo-intro.css?v=9.17-t1" />
+  <link rel="stylesheet" href="./css/styles.css?v=9.18-t1" />
+  <link rel="stylesheet" href="./css/algo-intro.css?v=9.18-t1" />
 </head>
 <body>
 
@@ -26,8 +26,8 @@
   <header class="sticky top-0 z-40 hairline-b" style="background: var(--bg-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);">
     <div class="mx-auto max-w-[1380px] px-3.5 sm:px-5 h-14 flex items-center justify-between gap-3">
       <button type="button" onclick="switchTab('home')" class="flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left shrink-0">
-        <img src="./assets/img/icons/icon-192.png" alt="Python Lab" width="28" height="28" class="w-7 h-7 rounded-[8px] object-cover shrink-0 shadow-sm" style="border: 1px solid var(--hairline-strong);" />
-        <span class="font-display font-bold text-[17px] tracking-tight" style="color: var(--ink-primary);">Python Lab</span>
+        <img src="./assets/img/oei/oei-logo.webp" alt="" width="32" height="32" class="brand-logo shrink-0" />
+        <span class="brand-name"><span class="brand-oei">oei</span><span class="brand-sub">程式實驗室</span></span>
       </button>
 
       <nav aria-label="主導覽" class="hidden md:flex items-center gap-0.5 p-1 rounded-full shrink-0 whitespace-nowrap" style="background: var(--bg-card); border: 1px solid var(--hairline-strong);">
@@ -39,14 +39,14 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div id="syncPill" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full t-mono font-semibold whitespace-nowrap shrink-0" style="background: var(--accent-mint-soft); color: var(--accent-mint-ink);">
-          <span id="syncDot" class="w-2 h-2 rounded-full" style="background: var(--accent-mint);"></span>
-          <span id="syncLabel">已同步</span>
+        <div id="syncPill" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full t-mono font-semibold whitespace-nowrap shrink-0" style="background: var(--bg-well); color: var(--ink-secondary);">
+          <span id="syncDot" class="w-2 h-2 rounded-full" style="background: var(--ink-muted);"></span>
+          <span id="syncLabel">未登入</span>
         </div>
 
         <button type="button" onclick="toggleTheme()" class="btn-glass px-3 py-1.5" aria-label="切換深淺色主題">
           <span id="themeIcon" class="inline-flex items-center"></span>
-          <span id="themeLabel" class="hidden sm:inline">深色</span>
+          <span id="themeLabel" class="hidden sm:inline">深色模式</span>
         </button>
 
         <button type="button" onclick="openLoginModal()" class="btn-glass px-3 py-1.5">
@@ -107,7 +107,7 @@
 
           <!-- Left: Larger OEI Welcome GIF + User Name + Quick Actions -->
           <div class="flex items-center gap-4 sm:gap-5 min-w-0">
-            <img src="./assets/img/oei/welcome.gif" alt="OEI" class="home-welcome-mascot" />
+            <img src="./assets/img/oei/welcome.gif" alt="吉祥物 oei" class="home-welcome-mascot" />
             <div class="space-y-2.5 min-w-0">
               <h1 id="homeUserName" class="font-display font-bold text-2xl sm:text-[26px] tracking-tight m-0 truncate" style="color: var(--ink-primary);">請先登入</h1>
               <div class="home-hero-btns flex flex-wrap items-center gap-2">
@@ -122,6 +122,10 @@
                   <span>自由編程</span>
                 </button>
               </div>
+              <button type="button" id="oeiQuietBtn" onclick="toggleOeiQuiet()" class="oei-quiet-btn" aria-pressed="false" title="減少 oei 的提示和對話">
+                <span id="sw-oeiQuiet" class="switch-track switch-sm"><span class="switch-thumb"></span></span>
+                <span>oei 少啲講嘢</span>
+              </button>
             </div>
           </div>
 
@@ -167,6 +171,15 @@
         </div>
       </div>
 
+      <!-- v9.18 學習路線圖 -->
+      <div id="homeRouteCard" class="surface-card route-card">
+        <div class="route-head">
+          <h2 class="route-title">學習路線圖</h2>
+          <span id="routeSummary" class="route-summary"></span>
+        </div>
+        <div id="homeRouteMap" class="route-scroll thin-scroll" role="list" aria-label="計分練習課題路線"></div>
+      </div>
+
       <!-- ROW 2: Left (7 cols) Dual Holographic Crystal Radars | Right (5 cols) Dual Top 5 Leaderboards -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
@@ -183,6 +196,7 @@
                     <option value="">檢視本人</option>
                   </select>
                 </div>
+                <button type="button" id="radarToggleBtn" onclick="toggleHomeRadar()" class="btn-glass px-2.5 py-1 t-mono" aria-expanded="false" aria-controls="homeRadarWrap">顯示能力雷達圖</button>
                 <button type="button" id="refreshProfileBtn" onclick="refreshHomeProfileNow()" class="btn-glass px-2.5 py-1 t-mono" title="重新讀取最新成績">↻ 刷新</button>
               </div>
             </div>
@@ -207,7 +221,7 @@
           </div>
 
           <!-- Dual Crystal Radars Side-by-Side (Larger Readable Labels) -->
-          <div class="holo-crystal-inner grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div id="homeRadarWrap" class="hidden holo-crystal-inner grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
 
             <!-- Left Radar: 整體能力 (7-Axis Compulsory A-E, Truthful Untaught State) -->
             <div class="flex flex-col items-center">
@@ -374,9 +388,9 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <h3 class="t-body font-bold m-0">總分榜</h3>
-                <span class="t-mono px-2.5 py-0.5 rounded-full font-bold shrink-0" style="background: #E6FF00; color: #111111;">TOP 8</span>
+                <span class="lb-tag">前 8 名</span>
               </div>
-              <div id="lbOverallBody"><div class="py-5 text-center t-mono" style="color: var(--ink-muted);">載入中...</div></div>
+              <div id="lbOverallBody"><div class="lb-skeleton" aria-label="排行榜載入中"><span></span><span></span><span></span><span></span></div></div>
             </div>
             <div id="lbOverallMy" class="hidden pt-2 mt-1 t-mono font-semibold" style="color: var(--accent-cyan-ink);"></div>
           </div>
@@ -385,9 +399,9 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <h3 class="t-body font-bold m-0">自學分榜</h3>
-                <span class="t-mono px-2.5 py-0.5 rounded-full font-bold shrink-0" style="background: var(--accent-mint-soft); color: var(--accent-mint-ink);">TOP 8</span>
+                <span class="lb-tag">前 8 名</span>
               </div>
-              <div id="lbSelfBody"><div class="py-5 text-center t-mono" style="color: var(--ink-muted);">載入中...</div></div>
+              <div id="lbSelfBody"><div class="lb-skeleton" aria-label="排行榜載入中"><span></span><span></span><span></span><span></span></div></div>
             </div>
             <div id="lbSelfMy" class="hidden pt-2 mt-1 t-mono font-semibold" style="color: var(--accent-mint-ink);"></div>
           </div>
@@ -398,7 +412,7 @@
       <!-- Home Bottom-Right Build & Release Notice -->
       <div class="flex justify-end pt-1">
         <div class="text-right t-mono text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl" style="color: var(--ink-muted); background: var(--bg-glass); border: 1px solid var(--hairline);">
-          <div>更新時間：<span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-05  01:50:00</span></div>
+          <div>更新時間：<span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-04  14:12:00</span></div>
         </div>
       </div>
     </section>
@@ -446,13 +460,13 @@
 
           <!-- Clean Loading State (Replaces Blank Page Flash) -->
           <div id="loadingPanel" class="hidden surface-card p-10 flex flex-col items-center justify-center gap-3 text-center">
-            <div class="pl-spin"></div>
-            <p class="t-ctrl m-0" style="color: var(--ink-muted);">正在載入題庫與最近未完成題目...</p>
+            <img src="./assets/img/oei/oei-1.webp" alt="" width="96" height="86" class="state-oei is-walking" />
+            <p class="t-ctrl m-0" style="color: var(--ink-muted);">oei 正在搬題目過嚟，請稍等...</p>
           </div>
 
           <!-- Locked / Empty State Banner -->
           <div id="lockedPanel" class="hidden surface-card p-8 text-center space-y-2.5">
-            <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background: var(--bg-well);">🔒</div>
+            <img id="lockedOei" src="./assets/img/oei/oei-6.webp" alt="" width="104" height="93" class="state-oei mx-auto" />
             <h2 id="lockedTitle" class="t-title m-0">課題尚未解鎖</h2>
             <p id="lockedDesc" class="t-body m-0" style="color: var(--ink-muted);"></p>
           </div>
@@ -483,16 +497,6 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               <div class="lg:col-span-8 space-y-3">
-                <div id="tierDiffBar" class="hidden surface-card px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="t-ctrl font-semibold" style="color: var(--ink-secondary);">自選難度：</span>
-                    <span id="tierDiffLabel" class="t-ctrl font-bold" style="color: var(--ink-primary);">★ 難度一星</span>
-                  </div>
-                  <button type="button" id="tierDiffToggleBtn" onclick="toggleTierDiffMode()" class="inline-flex items-center gap-2 bg-transparent border-0 cursor-pointer p-0" aria-pressed="false">
-                    <span id="tierDiffStateBadge" class="t-mono text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--bg-well); color: var(--ink-secondary);">OFF</span>
-                    <span id="sw-tierDiff" class="switch-track"><span class="switch-thumb"></span></span>
-                  </button>
-                </div>
                 <div class="editor-shell">
                   <div class="editor-header px-3.5 py-2 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -501,6 +505,10 @@
                       <span id="editorTeacherBadge" class="hidden t-mono px-2 py-0.5 rounded-full font-semibold" style="background: rgba(44, 216, 137, 0.22); color: #6EE7B7;">老師答案已載入</span>
                     </div>
                     <div class="flex items-center gap-1.5">
+                      <div id="tierDiffBar" class="hidden tier-seg" role="group" aria-label="自選難度">
+                        <button type="button" id="tierBtn1" class="tier-seg-btn" onclick="setTierDiffMode(1)" aria-pressed="true" title="★ 難度一星：有填充提示">★</button>
+                        <button type="button" id="tierBtn2" class="tier-seg-btn" onclick="setTierDiffMode(2)" aria-pressed="false" title="★★ 難度二星：空白編程框">★★</button>
+                      </div>
                       <button type="button" id="undoCodeBtn" onclick="undoCode()" class="key-chip" title="復原上一步（防誤刪）">↶ 復原</button>
                       <button type="button" onclick="resetCode()" class="key-chip">重設</button>
                     </div>
@@ -527,11 +535,12 @@
                   <div class="code-action-group">
                     <button type="button" id="hintToggleBtn" onclick="toggleHint()" class="btn-glass py-1.5 px-3">提示</button>
                     <button type="button" onclick="openDrawer('notes')" class="btn-glass py-1.5 px-3">筆記</button>
-                    <button type="button" id="dryRunToggleBtn" onclick="toggleDryRun()" class="btn-glass py-1.5 px-3">Dry-Run</button>
+                    <button type="button" id="dryRunToggleBtn" onclick="toggleDryRun()" class="btn-glass py-1.5 px-3">空運行</button>
                   </div>
                   <div class="code-action-group ml-auto">
-                    <button type="button" onclick="runCode(false)" class="btn-cta px-4 py-2"><span>執行</span></button>
-                    <button type="button" id="submitCodeBtn" onclick="runCode(true)" class="btn-cta px-4 py-2"><span>提交</span><span class="cta-arrow">→</span></button>
+                    <span class="kbd-hint" data-kbd-hint aria-hidden="true"><kbd data-mod>Ctrl</kbd> + <kbd>Enter</kbd> 執行 · <kbd data-mod>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd> 提交</span>
+                    <button type="button" onclick="runCode(false)" class="btn-cta px-4 py-2" title="執行（Ctrl + Enter）"><span>執行</span></button>
+                    <button type="button" id="submitCodeBtn" onclick="runCode(true)" title="提交（Ctrl + Shift + Enter）" class="btn-cta px-4 py-2"><span>提交</span><span class="cta-arrow">→</span></button>
                     <button type="button" id="codeNextBtn" onclick="stepQuestion(1)" class="hidden btn-glass py-1.5 px-3 is-active"><span>下一題 →</span></button>
                   </div>
                 </div>
@@ -576,7 +585,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span class="w-2 h-2 rounded-full" style="background: var(--accent-cyan);"></span>
-                      <span class="t-ctrl font-semibold">Dry-Run 變數追蹤</span>
+                      <span class="t-ctrl font-semibold">空運行追蹤表</span>
                       <span id="dryRunStepCounter" class="t-mono px-2 py-0.5 rounded-full font-semibold" style="background: var(--accent-cyan-soft); color: var(--accent-cyan-ink);">0 / 0</span>
                     </div>
                     <div class="flex items-center gap-1">
@@ -591,7 +600,7 @@
                     <table class="w-full text-left border-collapse t-mono">
                       <thead>
                         <tr class="hairline-b" style="color: var(--ink-muted);">
-                          <th class="py-1 font-medium">變數</th>
+                          <th class="py-1 font-medium">變量</th>
                           <th class="py-1 font-medium">數值</th>
                         </tr>
                       </thead>
@@ -716,7 +725,6 @@
                 <span class="t-mono px-2 py-0.5 rounded-full text-[11px]" style="background: rgba(255,255,255,0.08); color: #A1A1AA;">Python 3</span>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" onclick="copySandboxCode()" class="key-chip">複製</button>
                 <button type="button" onclick="downloadSandboxCode()" class="key-chip">下載 .py</button>
                 <button type="button" onclick="clearSandboxCode()" class="key-chip">清空</button>
               </div>
@@ -743,7 +751,7 @@
           <div class="surface-card code-action-bar p-3 sm:px-4">
             <div class="code-action-group">
               <button type="button" onclick="openDrawer('notes')" class="btn-glass py-1.5 px-3">筆記</button>
-              <button type="button" id="sandboxDryRunToggleBtn" onclick="toggleSandboxDryRun()" class="btn-glass py-1.5 px-3">Dry-Run</button>
+              <button type="button" id="sandboxDryRunToggleBtn" onclick="toggleSandboxDryRun()" class="btn-glass py-1.5 px-3">空運行</button>
             </div>
             <div class="code-action-group ml-auto">
               <button type="button" id="sandboxRunBtn" onclick="runSandboxCode()" class="btn-cta px-5 py-2"><span>執行</span><span class="cta-arrow">▶</span></button>
@@ -754,7 +762,7 @@
         <div class="lg:col-span-4 space-y-3">
           <div class="surface-card p-3.5 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="t-ctrl font-semibold" style="color: var(--ink-secondary);">程式輸入（input）</span>
+              <span class="t-ctrl font-semibold" style="color: var(--ink-secondary);">程式輸入</span>
               <span class="t-mono" style="color: var(--ink-muted);">每行一項</span>
             </div>
             <textarea id="sandboxStdin" rows="4" spellcheck="false" class="w-full surface-well p-2.5 code-mono text-[13px] leading-relaxed min-h-[104px] outline-none resize-y" style="color: var(--ink-primary);" placeholder="如程式使用 input()，請在此預先輸入測試值（每行一項）" oninput="onSandboxStdinInput()"></textarea>
@@ -776,7 +784,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full" style="background: var(--accent-cyan);"></span>
-                <span class="t-ctrl font-semibold">Dry-Run 變數追蹤</span>
+                <span class="t-ctrl font-semibold">空運行追蹤表</span>
                 <span id="sandboxDryRunStepCounter" class="t-mono px-2 py-0.5 rounded-full font-semibold" style="background: var(--accent-cyan-soft); color: var(--accent-cyan-ink);">0 / 0</span>
               </div>
               <div class="flex items-center gap-1">
@@ -791,7 +799,7 @@
               <table class="w-full text-left border-collapse t-mono">
                 <thead>
                   <tr class="hairline-b" style="color: var(--ink-muted);">
-                    <th class="py-1 font-medium">變數</th>
+                    <th class="py-1 font-medium">變量</th>
                     <th class="py-1 font-medium">數值</th>
                   </tr>
                 </thead>
@@ -863,12 +871,12 @@
   <div id="sessionWarnModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(17,17,17,0.58); backdrop-filter: blur(6px);">
     <div class="surface-card w-full max-w-sm p-5 space-y-4" style="box-shadow: var(--shadow-float);">
       <div class="flex items-center justify-between hairline-b pb-3">
-        <h3 class="t-title m-0">即將自動登出，記得 Save！</h3>
+        <h3 class="t-title m-0">即將自動登出，記得儲存！</h3>
         <span id="sessionWarnCountdown" class="t-mono px-2.5 py-1 rounded-full font-bold text-[12px]" style="background: var(--accent-lemon-soft); color: var(--ink-primary);">05:00</span>
       </div>
       <p class="t-body m-0 leading-relaxed" style="color: var(--ink-secondary);">你已登入接近 2 小時，系統將於 <strong class="font-semibold" style="color: var(--ink-primary);">5 分鐘內</strong>自動登出。請立即提交目前題目或儲存草稿，以免遺失程式碼。</p>
       <div class="flex flex-col gap-2 pt-1">
-        <button type="button" onclick="saveSessionDraftNow(false)" class="btn-primary w-full py-2.5 font-semibold">立即儲存目前草稿（Save）</button>
+        <button type="button" onclick="saveSessionDraftNow(false)" class="btn-primary w-full py-2.5 font-semibold">立即儲存目前草稿</button>
         <div class="flex gap-2">
           <button type="button" onclick="reloginFromSessionWarn()" class="btn-glass flex-1 py-2 t-ctrl font-semibold">重新登入（重設 2 小時）</button>
           <button type="button" onclick="closeSessionWarnModal()" class="btn-glass px-4 py-2 t-ctrl">稍後</button>
@@ -901,13 +909,15 @@
 
   
   <!-- OEI MASCOT POP-UP REACTION STAGE -->
-  <div id="oeiMascotStage" role="status" aria-live="polite" title="點擊收起 OEI">
-    <div id="oeiSpeechBubble" class="oei-bubble" data-tone="lemon">
+  <div id="oeiMascotStage" data-pos="br" title="點擊收起 oei">
+    <span id="oeiLiveText" class="oei-sr-only" role="status" aria-live="polite"></span>
+    <div id="oeiSpeechBubble" class="oei-bubble" data-tone="lemon" aria-hidden="true">
       <span id="oeiSpeechText"></span>
     </div>
     <div class="oei-figure-wrap">
+      <span class="oei-shadow" aria-hidden="true"></span>
       <div id="oeiSparkles" class="oei-sparkles"></div>
-      <img id="oeiMascotImg" src="./assets/img/oei/peek.gif" alt="吉祥物 OEI 學習夥伴" class="oei-sprite" />
+      <img id="oeiMascotImg" src="./assets/img/oei/peek.gif" alt="oei 學習夥伴" class="oei-sprite" />
     </div>
   </div>
 
@@ -918,15 +928,15 @@
   </div>
 
   <!-- MODULAR SCRIPTS -->
-  <script src="./js/data-curriculum.js?v=9.17-t1" defer></script>
-  <script src="./js/data-practice.js?v=9.17-t1" defer></script>
-  <script src="./js/config.js?v=9.17-t1" defer></script>
-  <script src="./js/api.js?v=9.17-t1" defer></script>
-  <script src="./js/pyodide-engine.js?v=9.17-t1" defer></script>
-  <script src="./js/fx-crystal-badge.js?v=9.17-t1" defer></script>
-  <script src="./js/mascot-oei.js?v=9.17-t1" defer></script>
-  <script src="./js/algo-intro-data.js?v=9.17-t1" defer></script>
-  <script src="./js/algo-intro-engine.js?v=9.17-t1" defer></script>
-  <script src="./js/ui-app.js?v=9.17-t1" defer></script>
+  <script src="./js/data-curriculum.js?v=9.18-t1" defer></script>
+  <script src="./js/data-practice.js?v=9.18-t1" defer></script>
+  <script src="./js/config.js?v=9.18-t1" defer></script>
+  <script src="./js/api.js?v=9.18-t1" defer></script>
+  <script src="./js/pyodide-engine.js?v=9.18-t1" defer></script>
+  <script src="./js/fx-crystal-badge.js?v=9.18-t1" defer></script>
+  <script src="./js/mascot-oei.js?v=9.18-t1" defer></script>
+  <script src="./js/algo-intro-data.js?v=9.18-t1" defer></script>
+  <script src="./js/algo-intro-engine.js?v=9.18-t1" defer></script>
+  <script src="./js/ui-app.js?v=9.18-t1" defer></script>
 </body>
 </html>

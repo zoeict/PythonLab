@@ -393,10 +393,19 @@ async function fetchAppConfig() {
 async function fetchHomeLeaderboard() {
   const email = state.student ? state.student.email : '';
   const idToken = getIdToken();
-  const res = await callCloudGrader({ action: 'getLeaderboard', email, idToken });
+  // v9.18：最多等 12 秒；失敗時顯示「登入後可見」或「重試」，唔再停喺載入中
+  let res = null;
+  try {
+    res = await Promise.race([
+      callCloudGrader({ action: 'getLeaderboard', email, idToken }),
+      new Promise((resolve) => setTimeout(() => resolve(null), 12000))
+    ]);
+  } catch (e) { res = null; }
   if (res && res.ok && res.leaderboards && typeof renderHomeLeaderboards === 'function') {
     renderHomeLeaderboards(res.leaderboards, res.myRank || {});
+    return;
   }
+  if (typeof renderLeaderboardState === 'function') renderLeaderboardState(state.student ? 'error' : 'login');
 }
 
 async function fetchHomeStudentProfile(targetEmail = '') {

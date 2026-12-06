@@ -17,12 +17,10 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
-  <link rel="stylesheet" href="./css/styles.css?v=9.16-t1" />
-  <link rel="stylesheet" href="./css/algo-intro.css?v=9.16-t1" />
+  <link rel="stylesheet" href="./css/styles.css?v=9.16.7-t1" />
 </head>
 <body>
 
-  <!-- FIXED TOP APP SHELL (NO USER NAME IN HEADER) -->
   <header class="sticky top-0 z-40 hairline-b" style="background: var(--bg-glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);">
     <div class="mx-auto max-w-[1380px] px-3.5 sm:px-5 h-14 flex items-center justify-between gap-3">
       <button type="button" onclick="switchTab('home')" class="flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer text-left shrink-0">
@@ -101,11 +99,9 @@
          ========================================================== -->
     <section id="view-home" class="space-y-4">
 
-      <!-- ROW 1: Enlarged Welcome Mascot + Larger Interactive 3-Ring Progress & Borderless Legend -->
       <div class="surface-glass px-4 py-3.5 sm:px-6 sm:py-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
 
-          <!-- Left: Larger OEI Welcome GIF + User Name + Quick Actions -->
           <div class="flex items-center gap-4 sm:gap-5 min-w-0">
             <img src="./assets/img/oei/welcome.gif" alt="OEI" class="home-welcome-mascot" />
             <div class="space-y-2.5 min-w-0">
@@ -125,15 +121,12 @@
             </div>
           </div>
 
-          <!-- Right: Larger Interactive 3-Ring Progress + Borderless Legend Chips -->
           <div class="flex items-center gap-4 sm:gap-5 shrink-0">
             <div class="relative w-[132px] h-[132px] sm:w-[144px] sm:h-[144px] shrink-0">
               <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90 overflow-visible" aria-label="總進度圓環">
-                <!-- Background Tracks -->
                 <circle cx="100" cy="100" r="82" fill="none" stroke="var(--hairline)" stroke-width="12" opacity="0.6"/>
                 <circle cx="100" cy="100" r="61" fill="none" stroke="var(--hairline)" stroke-width="12" opacity="0.6"/>
                 <circle cx="100" cy="100" r="40" fill="none" stroke="var(--hairline)" stroke-width="12" opacity="0.6"/>
-                <!-- Interactive Progress Rings -->
                 <circle id="hero-ring-graded" class="hero-ring-arc" cx="100" cy="100" r="82" fill="none" stroke="#E6FF00" style="color:#E6FF00;" stroke-width="12" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22" onmouseenter="hlHeroRing('graded')" onmouseleave="hlHeroRing(null)" onclick="switchTab('graded')"/>
                 <circle id="hero-ring-textbook" class="hero-ring-arc" cx="100" cy="100" r="61" fill="none" stroke="#00E5FF" style="color:#00E5FF;" stroke-width="12" stroke-linecap="round" stroke-dasharray="383.27" stroke-dashoffset="383.27" onmouseenter="hlHeroRing('textbook')" onmouseleave="hlHeroRing(null)" onclick="switchTab('textbook')"/>
                 <circle id="hero-ring-extra" class="hero-ring-arc" cx="100" cy="100" r="40" fill="none" stroke="#00F5A0" style="color:#00F5A0;" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" onmouseenter="hlHeroRing('extra')" onmouseleave="hlHeroRing(null)" onclick="switchTab('extra')"/>
@@ -141,7 +134,7 @@
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                 <span id="hero-ring-title" class="t-mono text-[10px] font-semibold" style="color: var(--ink-muted);">總進度</span>
                 <span id="hero-total-pct" class="font-display font-bold text-[22px] leading-tight" style="color: var(--ink-primary);">0%</span>
-                <span id="hero-total-num" class="t-mono text-[10.5px]" style="color: var(--ink-muted);">0/754</span>
+                <span id="hero-total-num" class="t-mono text-[10.5px]" style="color: var(--ink-muted);">0/368</span>
               </div>
             </div>
 
@@ -167,13 +160,10 @@
         </div>
       </div>
 
-      <!-- ROW 2: Left (7 cols) Dual Holographic Crystal Radars | Right (5 cols) Dual Top 5 Leaderboards -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-        <!-- Left (7 cols): Upgraded KPI Score Strip + High-Readability Dual Crystal Radars -->
         <div class="lg:col-span-7 holo-crystal-card p-4 sm:p-5 flex flex-col justify-between gap-3.5">
 
-          <!-- Top KPI Score Strip + Teacher Student Switcher -->
           <div class="holo-crystal-inner space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="t-ctrl font-bold" style="color: var(--ink-secondary);">學習表現總覽</span>
@@ -206,10 +196,8 @@
             </div>
           </div>
 
-          <!-- Dual Crystal Radars Side-by-Side (Larger Readable Labels) -->
           <div class="holo-crystal-inner grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
 
-            <!-- Left Radar: 整體能力 (7-Axis Compulsory A-E, Truthful Untaught State) -->
             <div class="flex flex-col items-center">
               <span class="radar-sub-title mb-0.5">
                 <span class="w-2 h-2 rounded-full" style="background: #E6FF00; border: 1px solid rgba(17,17,17,0.2);"></span>
@@ -290,7 +278,6 @@
               </svg>
             </div>
 
-            <!-- Right Radar: 編程專項能力 (6-Axis Unit D + Elective C) -->
             <div class="flex flex-col items-center">
               <span class="radar-sub-title mb-0.5">
                 <span class="w-2 h-2 rounded-full" style="background: #00E5FF;"></span>
@@ -364,11 +351,10 @@
 
           <div class="holo-crystal-inner pt-2.5 hairline-t flex items-start sm:items-center gap-2.5">
             <span class="t-mono px-2 py-0.5 rounded-md shrink-0 font-semibold" style="background: var(--bg-well); color: var(--ink-secondary);">編程指數公式</span>
-            <p id="homeProgFormula" class="t-ctrl m-0 leading-snug" style="color: var(--ink-secondary);">計分練習 70% + 課本例題 15% + 額外操練 15%</p>
+            <p id="homeProgFormula" class="t-ctrl m-0 leading-snug" style="color: var(--ink-secondary);">計分練習完成度 70 + 準確度 30（按扣分遞減）+ 課本例題及額外操練加分（上限 15），總分上限 100</p>
           </div>
         </div>
 
-        <!-- Right (5 cols): Dual Top 5 Leaderboards Side-by-Side -->
         <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="surface-card p-4 flex flex-col justify-between min-w-0">
             <div>
@@ -395,7 +381,6 @@
 
       </div>
 
-      <!-- Home Bottom-Right Build & Release Notice -->
       <div class="flex justify-end pt-1">
         <div class="text-right t-mono text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl" style="color: var(--ink-muted); background: var(--bg-glass); border: 1px solid var(--hairline);">
           <div>更新時間：<span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-04  14:12:00</span></div>
@@ -409,7 +394,6 @@
     <section id="view-practice" class="hidden">
       <div class="flex items-start gap-4">
 
-        <!-- Persistent Left Catalog Sidebar (Shown automatically on xl >= 1280px) -->
         <aside id="desktopCatalogSidebar" class="hidden desktop-catalog-aside surface-card flex-col">
           <div class="px-4 py-3 hairline-b flex items-center justify-between shrink-0">
             <h2 id="desktopCatalogTitle" class="t-ctrl font-bold m-0">目錄</h2>
@@ -418,10 +402,8 @@
           <div id="desktopCatalogBody" class="p-3 overflow-y-auto thin-scroll flex-1 space-y-3"></div>
         </aside>
 
-        <!-- Right Main Practice Column -->
         <div class="flex-1 min-w-0 space-y-3.5">
 
-          <!-- Shared Top Toolbar (Strict 1-Row for Graded, Clean 2-Row Max for Textbook & Extra) -->
           <div class="surface-card practice-toolbar p-2.5 sm:px-3.5">
             <div class="ptb-row-1">
               <button type="button" id="catalogToggleBtn" onclick="handleCatalogButton()" class="btn-glass toolbar-ctrl-h px-3 shrink-0">
@@ -444,13 +426,11 @@
             <div id="questionChipRow" class="hidden ptb-row-2"></div>
           </div>
 
-          <!-- Clean Loading State (Replaces Blank Page Flash) -->
           <div id="loadingPanel" class="hidden surface-card p-10 flex flex-col items-center justify-center gap-3 text-center">
             <div class="pl-spin"></div>
             <p class="t-ctrl m-0" style="color: var(--ink-muted);">正在載入題庫與最近未完成題目...</p>
           </div>
 
-          <!-- Locked / Empty State Banner -->
           <div id="lockedPanel" class="hidden surface-card p-8 text-center space-y-2.5">
             <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center text-xl" style="background: var(--bg-well);">🔒</div>
             <h2 id="lockedTitle" class="t-title m-0">課題尚未解鎖</h2>
@@ -458,9 +438,6 @@
           </div>
 
           <!-- 1. CODING WORKBENCH -->
-          <!-- Soft-Rounded 3D Isometric Concept Visualizer -->
-          <section id="algoIntroContainer" class="hidden"></section>
-
           <div id="coding-workbench" class="hidden space-y-3.5">
             <div class="surface-card p-4 sm:p-5 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -571,12 +548,11 @@
                   </div>
                 </div>
 
-                <!-- Upgraded Interactive Dry-Run Card -->
                 <div id="dryRunCard" class="hidden surface-card p-3.5 space-y-2.5" style="border-color: var(--accent-cyan);">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span class="w-2 h-2 rounded-full" style="background: var(--accent-cyan);"></span>
-                      <span class="t-ctrl font-semibold">Dry-Run 變數追蹤</span>
+                      <span class="t-ctrl font-semibold">Dry-Run 變量追蹤</span>
                       <span id="dryRunStepCounter" class="t-mono px-2 py-0.5 rounded-full font-semibold" style="background: var(--accent-cyan-soft); color: var(--accent-cyan-ink);">0 / 0</span>
                     </div>
                     <div class="flex items-center gap-1">
@@ -591,7 +567,7 @@
                     <table class="w-full text-left border-collapse t-mono">
                       <thead>
                         <tr class="hairline-b" style="color: var(--ink-muted);">
-                          <th class="py-1 font-medium">變數</th>
+                          <th class="py-1 font-medium">變量</th>
                           <th class="py-1 font-medium">數值</th>
                         </tr>
                       </thead>
@@ -604,7 +580,6 @@
             </div>
           </div>
 
-          <!-- 2. TIER 5 DEBUG QUIZ (UNIFIED SINGLE VIEW — NO A/B SPLIT TABS) -->
           <div id="debug-quiz-workbench" class="hidden surface-card p-4 sm:p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -771,12 +746,11 @@
             <pre id="sandboxOutput" class="surface-well p-3 t-mono min-h-[120px] whitespace-pre-wrap m-0 overflow-x-auto" style="color: var(--ink-primary);">點擊「執行」（或按 Ctrl + Enter）檢視結果。</pre>
           </div>
 
-          <!-- Sandbox Interactive Dry-Run Card -->
           <div id="sandboxDryRunCard" class="hidden surface-card p-3.5 space-y-2.5" style="border-color: var(--accent-cyan);">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full" style="background: var(--accent-cyan);"></span>
-                <span class="t-ctrl font-semibold">Dry-Run 變數追蹤</span>
+                <span class="t-ctrl font-semibold">Dry-Run 變量追蹤</span>
                 <span id="sandboxDryRunStepCounter" class="t-mono px-2 py-0.5 rounded-full font-semibold" style="background: var(--accent-cyan-soft); color: var(--accent-cyan-ink);">0 / 0</span>
               </div>
               <div class="flex items-center gap-1">
@@ -791,7 +765,7 @@
               <table class="w-full text-left border-collapse t-mono">
                 <thead>
                   <tr class="hairline-b" style="color: var(--ink-muted);">
-                    <th class="py-1 font-medium">變數</th>
+                    <th class="py-1 font-medium">變量</th>
                     <th class="py-1 font-medium">數值</th>
                   </tr>
                 </thead>
@@ -877,7 +851,6 @@
     </div>
   </div>
 
-  <!-- COMPACT OEI LEVEL-UP CELEBRATION MODAL -->
   <div id="crystalBadgeOverlay" class="hidden" onclick="if(event.target===this && window.CrystalBadgeEngine) window.CrystalBadgeEngine.close()">
     <div class="cb-card">
       <div class="relative z-10 space-y-2">
@@ -918,15 +891,13 @@
   </div>
 
   <!-- MODULAR SCRIPTS -->
-  <script src="./js/data-curriculum.js?v=9.16-t1" defer></script>
-  <script src="./js/data-practice.js?v=9.16-t1" defer></script>
-  <script src="./js/config.js?v=9.16-t1" defer></script>
-  <script src="./js/api.js?v=9.16-t1" defer></script>
-  <script src="./js/pyodide-engine.js?v=9.16-t1" defer></script>
-  <script src="./js/fx-crystal-badge.js?v=9.16-t1" defer></script>
-  <script src="./js/mascot-oei.js?v=9.16-t1" defer></script>
-  <script src="./js/algo-intro-data.js?v=9.16-t1" defer></script>
-  <script src="./js/algo-intro-engine.js?v=9.16-t1" defer></script>
-  <script src="./js/ui-app.js?v=9.16-t1" defer></script>
+  <script src="./js/data-curriculum.js?v=9.16.7-t1" defer></script>
+  <script src="./js/data-practice.js?v=9.16.7-t1" defer></script>
+  <script src="./js/config.js?v=9.16.7-t1" defer></script>
+  <script src="./js/api.js?v=9.16.7-t1" defer></script>
+  <script src="./js/pyodide-engine.js?v=9.16.7-t1" defer></script>
+  <script src="./js/fx-crystal-badge.js?v=9.16.7-t1" defer></script>
+  <script src="./js/mascot-oei.js?v=9.16.7-t1" defer></script>
+  <script src="./js/ui-app.js?v=9.16.7-t1" defer></script>
 </body>
 </html>

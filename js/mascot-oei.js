@@ -49,7 +49,7 @@
       duration: 4200,
       lines: [
         '過關！邏輯好清晰，做得好！',
-        '勁呀！你完全掌握呢個概念，已同步雲端進度！',
+        '答啱！已同步進度。',
         '完全正確！你越寫越熟手啦！',
         '好犀利！呢題難唔到你！'
       ]
@@ -76,7 +76,7 @@
       duration: 4800,
       lines: [
         '全課清晒！心心眼模式啟動，正式解鎖新課題！',
-        '完美通關！OEI 超級佩服你！'
+        '成課做晒，好嘢！'
       ]
     },
     run_ok: {
@@ -93,23 +93,23 @@
     },
     run: {
       gif: OEI_GIFS.run,
-      alt: '吉祥物 OEI：全速衝刺批改中',
+      alt: '吉祥物 OEI：批改中',
       anim: 'oei-anim-bob',
       tone: 'cyan',
       duration: 10000,
       lines: [
-        '全速衝刺緊去跑測試同雲端批改，請稍候...',
-        'OEI 奔跑傳送答案中，好快有結果！'
+        '批改緊，等等...',
+        '批改中，請稍候...'
       ]
     },
     research: {
       gif: OEI_GIFS.research,
-      alt: '吉祥物 OEI：翻書認真研究題目與追蹤變數',
+      alt: '吉祥物 OEI：翻書認真研究題目與追蹤變量',
       anim: 'oei-anim-bob',
       tone: 'cyan',
       duration: 4400,
       lines: [
-        '一齊用 Dry-Run 逐行追蹤變數變化！',
+        '一齊用 Dry-Run 逐行追蹤變量變化！',
         '慢慢拆解題目條件，睇清楚每一步點行！'
       ]
     },
@@ -122,7 +122,7 @@
       lines: [
         '偷偷畀個提示你，睇完好快就諗通！',
         '卡關了嗎？睇下提示同輸入輸出例子！',
-        '善用提示同 Dry-Run，寫碼事半功倍！'
+        '卡住就開提示或者 Dry-Run 睇下。'
       ]
     },
     sleep: {
@@ -143,7 +143,7 @@
       tone: 'amber',
       duration: 4000,
       lines: [
-        '差少少！試下用 Dry-Run 逐行睇下變數變化，加油！',
+        '差少少！試下用 Dry-Run 逐行睇下變量變化，加油！',
         '唔緊要，檢查下縮排、大小寫同空格再試一次！',
         '未完全符合預期，細心對照一下題目要求，你可以嘅！',
         '再試多次，你一定搵到個 Bug 喺邊！'
@@ -158,7 +158,7 @@
       lines: [
         '睇到頭都暈！記得用標準 Python 寫法（例如 x = x + 1，唔好用 +=）！',
         '語法有啲亂呀！檢查下係咪漏咗冒號 : 或者括號未配對？',
-        'AST 檢查提提你：每行一句，唔好寫簡寫運算符！'
+        '每行寫一句，唔好用 += 呢類簡寫。'
       ]
     },
     paste_block: {
@@ -296,7 +296,7 @@
       passStreak += 1;
       if (passStreak >= 2 && !customText) {
         key = 'cool';
-        customText = `連勝 ${passStreak} 題！戴返副黑超先，勢不可擋！`;
+        customText = `連續 ${passStreak} 題過關！`;
       }
     } else if (key === 'wrong' || key === 'ast_warn' || key === 'alert') {
       passStreak = 0;

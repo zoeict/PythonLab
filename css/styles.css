@@ -155,7 +155,7 @@ body {
 .thin-scroll::-webkit-scrollbar-track { background: transparent; }
 .thin-scroll::-webkit-scrollbar-thumb { background: var(--hairline-strong); border-radius: 9999px; }
 
-/* P0 RULE 1: BLACK PRIMARY BUTTONS -> HOVER LEMON YELLOW + PURE BLACK */
+/* 主要按鈕：黑底，滑過變黃 */
 .btn-cta {
   display: inline-flex;
   align-items: center;
@@ -541,7 +541,8 @@ html {
 #oeiMascotStage.is-visible {
   opacity: 1;
   transform: translateY(0) scale(1);
-  pointer-events: auto;
+  /* v9.17 fix: 吉祥物只作顯示，唔再攔截點擊（原本會遮住右下角「提交批改」／「下一題」按鈕，第一下撳落去只會收起吉祥物） */
+  pointer-events: none;
 }
 
 .oei-bubble {
@@ -872,7 +873,7 @@ html[data-theme="dark"] .btn-cta:hover {
   box-shadow: 0 0 0 1px var(--accent-lemon), 0 8px 20px rgba(230, 255, 0, 0.12);
 }
 
-/* Holographic Crystal Card Surface (Respects Light & Dark Palette) */
+/* 水晶卡片 */
 .holo-crystal-card {
   position: relative;
   overflow: hidden;
@@ -966,17 +967,6 @@ html[data-theme="dark"] .holo-crystal-card::before {
   border-color: var(--accent-lemon);
 }
 
-/* 12-Level 3D Level-Up Card Overlay */
-.lvlup-3d-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  background: radial-gradient(circle at 50% 45%, rgba(230, 255, 0, 0.14) 0%, rgba(17, 17, 17, 0.95) 64%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  transition: opacity 0.42s ease;
-}
-.lvlup-3d-overlay.lvlup-3d-fadeout { opacity: 0; }
-.lvlup-3d-canvas-host { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lvlup-3d-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.08s ease-out; }
 
 
 /* ============================================================
@@ -1477,7 +1467,7 @@ html[data-theme="dark"] .kpi-tile.is-primary {
   font-size: 10px;
 }
 
-/* Electric Yellow Crystal Level-Up Modal (Monex High-Contrast) */
+/* 升級彈窗 */
 #crystalBadgeOverlay .cb-card {
   width: min(440px, 94vw);
   padding: 28px 24px 24px;
@@ -1639,7 +1629,7 @@ html[data-theme="dark"] .kpi-tile.is-primary {
   }
 }
 
-/* Mobile Phones (<= 640px): Auto-compact padding, font-size & gap so buttons NEVER drop awkwardly */
+/* 手機（<= 640px） */
 @media (max-width: 640px) {
   header .h-14 {
     padding-left: 10px;
@@ -1756,8 +1746,7 @@ html[data-theme="dark"] .kpi-tile.is-primary {
   flex-wrap: nowrap;
 }
 
-/* Upgraded Obsidian × Electric Yellow Crystal Level-Up Modal
-   (High contrast for BOTH Neon-Yellow OEI AND Blue/Violet/Gold Crystal!) */
+/* 升級彈窗（深色版） */
 #crystalBadgeOverlay .cb-card {
   width: min(440px, 94vw);
   padding: 28px 24px 24px;
@@ -1913,7 +1902,7 @@ html[data-theme="dark"] .kpi-tile.is-primary {
   font-size: 13px !important;
 }
 
-/* HKDSE Standard Flowchart Figure (Always crisp paper-white card in Light & Dark themes) */
+/* 流程圖（深淺色主題都用白底） */
 .flowchart-figure {
   display: flex;
   justify-content: center;
@@ -1957,4 +1946,21 @@ nav[aria-label="手機導覽"] .nav-tab { min-width: 0; padding-left: 0 !importa
   .oei-figure-wrap { width: 68px; height: 66px; }
   .oei-sprite { width: 64px; height: 64px; }
   .oei-bubble { max-width: 180px; font-size: 11.5px; }
+}
+
+/* v9.16.7：編程按鈕列喺手機保持一行 —— 按鈕同字體按畫面闊度自動縮細，唔會換行或重疊 */
+.code-action-bar { flex-wrap: nowrap; }
+.code-action-group { flex-wrap: nowrap; min-width: 0; }
+.code-action-bar button { flex-shrink: 0; }
+.code-action-bar .hidden { display: none !important; }
+@media (max-width: 640px) {
+  .code-action-bar { padding: 8px clamp(6px, 2.2vw, 10px) !important; gap: clamp(3px, calc(2vw - 3px), 6px); }
+  .code-action-group { gap: clamp(3px, calc(1.5vw - 2px), 5px); }
+  .code-action-bar .btn-glass,
+  .code-action-bar .btn-cta {
+    padding: 6px clamp(5px, calc(3.4vw - 4.5px), 11px) !important;
+    font-size: clamp(10.5px, calc(2vw + 4.4px), 12px) !important;
+    gap: 3px !important;
+    letter-spacing: -0.01em;
+  }
 }

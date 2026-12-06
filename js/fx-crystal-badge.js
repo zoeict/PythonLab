@@ -30,11 +30,19 @@
     } catch (e) {}
   }
 
+  // 彈出後 3 秒自動關閉（亦可按畫面或 Esc 提早關閉）
+  const AUTO_CLOSE_MS = 3000;
+  let autoCloseTimer = null;
+  let hideTimer = null;
+
   function closeCrystalBadge() {
     const modal = document.getElementById('crystalBadgeOverlay');
     if (!modal) return;
+    clearTimeout(autoCloseTimer);
+    autoCloseTimer = null;
     modal.classList.remove('is-open');
-    setTimeout(() => modal.classList.add('hidden'), 240);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => modal.classList.add('hidden'), 240);
   }
 
   function showCrystalBadgeCelebration(opts = {}) {
@@ -83,9 +91,12 @@
       }
     }
 
+    clearTimeout(hideTimer);
     modal.classList.remove('hidden');
     requestAnimationFrame(() => modal.classList.add('is-open'));
     playCrystalChime(opts.enableAudio !== false);
+    clearTimeout(autoCloseTimer);
+    autoCloseTimer = setTimeout(closeCrystalBadge, AUTO_CLOSE_MS);
   }
 
   function triggerRewardCelebration(opts = {}) {

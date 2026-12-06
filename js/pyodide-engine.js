@@ -100,6 +100,7 @@ async function initPyodideEngine() {
         tries++;
       }
       if (typeof loadPyodide !== 'function') {
+        if (typeof window.reportClientError === 'function') window.reportClientError('pyodide', 'Python 引擎檔案（pyodide.js）8 秒內未能載入', 'initPyodideEngine', '');
         _pyodideInitPromise = null;
         return null;
       }
@@ -110,6 +111,7 @@ async function initPyodideEngine() {
       return state.pyodide;
     } catch (err) {
       console.warn('Pyodide init error:', err);
+      if (typeof window.reportClientError === 'function') window.reportClientError('pyodide', 'Python 引擎載入失敗：' + String((err && err.message) || err), 'initPyodideEngine', err && err.stack);
       _pyodideInitPromise = null;
       return null;
     }

@@ -2,7 +2,7 @@
 // PYTHON LAB v7.1 — CONFIG, CONSTANTS & GLOBAL STATE
 // =========================================================================
 const APP_TERM = 't1';
-const APP_VERSION = '2026.12.04-t1-v9.16';
+const APP_VERSION = '2026.12.05-t1-v9.16.7';
 const APP_VERSION_LABEL = 'Python Lab V3';
 const APP_UPDATED_AT = '2026-12-05  00:22:00';
 
@@ -11,7 +11,7 @@ const GOOGLE_CLIENT_ID = "13333491283-9l610elv8e5vqglneb26nq9risf8i11a.apps.goog
 const ALLOWED_DOMAIN = "frcss.edu.hk";
 
 const TEACHER_EMAILS = ['cot@frcss.edu.hk'];
-const ALLOWED_STUDENT_WHITELIST = { 'co.zoee@gmail.com': '周同學' };
+const ALLOWED_STUDENT_WHITELIST = {};
 
 const ACTIVE_USER_KEY = 'hkdse_py_t1_user';
 const GAS_URL_KEY = 'hkdse_py_t1_gas_url';

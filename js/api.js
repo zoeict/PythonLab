@@ -418,3 +418,80 @@ async function fetchHomeStudentProfile(targetEmail = '') {
     if (typeof renderHomeProfile === 'function') renderHomeProfile(activeProf);
   }
 }
+
+// =========================================================================
+// v9.16.5：自動錯誤記錄 —— 網頁出現程式錯誤時，自動送去後端「Errors」工作表
+// （每次開網頁最多送 8 條；同一個錯誤只送一次；送唔到都唔會影響同學使用）
+// =========================================================================
+(function () {
+  const MAX_PER_PAGE = 8;
+  const seen = {};
+  let sent = 0;
+
+  function currentContext() {
+    let tab = '';
+    let qid = '';
+    try {
+      tab = (typeof state !== 'undefined' && state && state.tab) ? state.tab : '';
+      if (tab && tab !== 'home' && tab !== 'sandbox' && typeof getActiveQuestion === 'function') {
+        const q = getActiveQuestion();
+        qid = q ? q.id : '';
+      }
+    } catch (e) {}
+    return { tab, qid };
+  }
+
+  function reportClientError(kind, message, source, stack) {
+    try {
+      const msg = String(message || '').slice(0, 500);
+      if (!msg || msg === 'Script error.') return; // 跨網域腳本（例如瀏覽器擴充功能）冇詳細資料，唔記錄
+      const key = kind + '|' + msg + '|' + String(source || '');
+      if (seen[key] || sent >= MAX_PER_PAGE) return;
+      seen[key] = true;
+      sent += 1;
+      const url = (typeof getGasUrl === 'function') ? getGasUrl() : '';
+      if (!url) return;
+      const ctx = currentContext();
+      let idToken = '';
+      try { idToken = (typeof getIdToken === 'function') ? getIdToken() : ''; } catch (e) {}
+      const payload = {
+        action: 'log_client_error',
+        idToken,
+        kind,
+        message: msg,
+        source: String(source || '').slice(0, 300),
+        stack: String(stack || '').slice(0, 1500),
+        tab: ctx.tab,
+        qid: ctx.qid,
+        version: (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '',
+        page: String(location.pathname || '').slice(0, 200),
+        ua: String(navigator.userAgent || '').slice(0, 200)
+      };
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  window.addEventListener('error', (ev) => {
+    // 圖片／檔案載入失敗（ev.target 唔係 window）都記錄低
+    if (ev && ev.target && ev.target !== window && (ev.target.src || ev.target.href)) {
+      reportClientError('resource', '載入失敗：' + (ev.target.src || ev.target.href), ev.target.tagName || '', '');
+      return;
+    }
+    const err = ev && ev.error;
+    const where = ev ? `${ev.filename || ''}:${ev.lineno || 0}:${ev.colno || 0}` : '';
+    reportClientError('error', (ev && ev.message) || (err && err.message) || '', where, err && err.stack);
+  }, true);
+
+  window.addEventListener('unhandledrejection', (ev) => {
+    const r = ev ? ev.reason : null;
+    const msg = (r && r.message) ? r.message : String(r);
+    reportClientError('promise', msg, '', r && r.stack);
+  });
+
+  window.reportClientError = reportClientError;
+})();

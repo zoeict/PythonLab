@@ -255,6 +255,7 @@ function signOutUser() {
   practiceState.done = {};
   practiceState.attempts = {};
   state.teacherShowAnswer = false;
+  if (typeof renderLeaderboardsLocked === 'function') renderLeaderboardsLocked();
   state.lastPasteBlocked = false;
   state.teacherAnsCache = {};
   state.teacherProfilesMap = null;
@@ -646,9 +647,29 @@ async function refreshHomeProfileNow() {
   }
 }
 
+// v9.16.8：老師學生名單按班別、再按學號排序（唔再按文字排，避免 10 號排喺 2 號前面）
+function compareStudentByClassNo(a, b) {
+  const pick = (s) => {
+    const label = String((s && s.label) || '');
+    const m = label.match(/^\s*(\S+)\s+(\d+)\s*號/);
+    const cls = String((s && s.cls) || (m ? m[1] : '')).trim().toUpperCase();
+    const no = parseInt(String((s && s.no) || (m ? m[2] : '')).replace(/[^0-9]/g, ''), 10);
+    return { cls, no, label };
+  };
+  const A = pick(a), B = pick(b);
+  if (!A.cls && B.cls) return 1;
+  if (A.cls && !B.cls) return -1;
+  if (A.cls !== B.cls) return A.cls.localeCompare(B.cls, 'en', { numeric: true });
+  const aHas = !isNaN(A.no), bHas = !isNaN(B.no);
+  if (aHas && bHas && A.no !== B.no) return A.no - B.no;
+  if (aHas !== bHas) return aHas ? -1 : 1;
+  return A.label.localeCompare(B.label);
+}
+
 function populateTeacherStudentSelect(list) {
   const sel = document.getElementById('homeTeacherStudentSelect');
   if (!sel || !Array.isArray(list)) return;
+  list = list.slice().sort(compareStudentByClassNo);
   const prev = sel.value;
   sel.innerHTML = '<option value="">檢視本人</option>' + list.map((s) =>
     `<option value="${escapeHtml(s.email)}">${escapeHtml(s.label)}</option>`

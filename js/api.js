@@ -390,10 +390,25 @@ async function fetchAppConfig() {
   }
 }
 
+// v9.16.8：排行榜有同學姓名，要登入先顯示（後端亦會拒絕未登入嘅請求）
+function renderLeaderboardsLocked() {
+  ['lbOverallBody', 'lbSelfBody'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '<div class="py-5 text-center t-ctrl" style="color: var(--ink-muted);">🔒 登入後先會顯示</div>';
+  });
+  ['lbOverallMy', 'lbSelfMy'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = ''; el.classList.add('hidden'); }
+  });
+}
+
 async function fetchHomeLeaderboard() {
   const email = state.student ? state.student.email : '';
   const idToken = getIdToken();
+  if (!email || !idToken) { renderLeaderboardsLocked(); return; }
   const res = await callCloudGrader({ action: 'getLeaderboard', email, idToken });
+  if (!state.student) { renderLeaderboardsLocked(); return; }
+  if (res && res.needLogin) { renderLeaderboardsLocked(); return; }
   if (res && res.ok && res.leaderboards && typeof renderHomeLeaderboards === 'function') {
     renderHomeLeaderboards(res.leaderboards, res.myRank || {});
   }

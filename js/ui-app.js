@@ -1175,7 +1175,15 @@ async function renderCodingWorkbench(q) {
     b1.textContent = topicBadge || '程式練習';
     b1.style.background = 'var(--accent-cyan-soft)';
     b1.style.color = 'var(--accent-cyan-ink)';
-    b2.classList.add('hidden');
+    const lvM = String(q.sourceTag || '').match(/自學擴充 · (中等|進階|挑戰)/);
+    if (lvM) {
+      b2.classList.remove('hidden');
+      b2.textContent = lvM[1];
+      b2.style.background = lvM[1] === '挑戰' ? 'var(--accent-rose-soft, rgba(239,68,68,0.14))' : (lvM[1] === '進階' ? 'var(--accent-lemon-soft)' : 'var(--bg-well)');
+      b2.style.color = 'var(--ink-primary)';
+    } else {
+      b2.classList.add('hidden');
+    }
     const tbDoneInPool = tbPool.filter((x) => tbState.done[x.id]).length;
     document.getElementById('codeChapterMeta').textContent = `${tbDoneInPool}/${tbPool.length}`;
   } else {

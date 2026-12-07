@@ -339,10 +339,10 @@ async function toggleTeacherOption(key) {
 
 // --- Home Page ---
 let _heroRingStats = {
-  total: { label: '總進度', pct: 0, num: '0/334' },
+  total: { label: '總進度', pct: 0, num: '0/241' },
   graded: { label: '計分練習', pct: 0, num: '0/36' },
   textbook: { label: '課本例題', pct: 0, num: '0/51' },
-  extra: { label: '額外操練', pct: 0, num: '0/247' }
+  extra: { label: '額外操練', pct: 0, num: '0/154' }
 };
 
 function hlHeroRing(mod) {
@@ -371,7 +371,7 @@ function syncHomeProgress() {
   const e = Object.keys(practiceState.done || {}).length;
   const gTot = (typeof LEVELS !== 'undefined' && LEVELS.length) ? LEVELS.length : 36;
   const tTot = (typeof TEXTBOOK_EXAMPLES !== 'undefined' && TEXTBOOK_EXAMPLES.length) ? TEXTBOOK_EXAMPLES.length : 51;
-  const eTot = getVisiblePracticeBank().length || 247;
+  const eTot = getVisiblePracticeBank().length || 154;
   const total = g + t + e;
   const grandTotal = gTot + tTot + eTot;
 
@@ -546,7 +546,7 @@ function updateProgrammingRadar(customCompleted, customTbDone, customPracticeDon
     const prDoneCnt = Object.keys(prMap).filter((k) => prMap[k]).length;
     const qTotCnt = (typeof LEVELS !== 'undefined' && LEVELS.length) ? LEVELS.length : 36;
     const tbTotCnt = (typeof TEXTBOOK_EXAMPLES !== 'undefined' && TEXTBOOK_EXAMPLES.length) ? TEXTBOOK_EXAMPLES.length : 51;
-    const prTotCnt = prBank.length || 247;
+    const prTotCnt = prBank.length || 154;
     const qPct = Math.min(100, (qDoneCnt / qTotCnt) * 100);
     const tbPct = Math.min(100, (tbDoneCnt / tbTotCnt) * 100);
     const prPct = Math.min(100, (prDoneCnt / prTotCnt) * 100);
@@ -1163,7 +1163,7 @@ async function renderCodingWorkbench(q) {
   document.getElementById('codeTitle').textContent = cleanTitle;
   document.getElementById('codePrompt').innerHTML = renderPromptHtml(isTb ? (q.taskPrompt || q.concept || '') : (q.prompt || ''));
   syncTierDiffUI(q);
-  document.getElementById('codeFilename').textContent = getEditorPyFilename(q, isTb);
+  document.getElementById('codeFilename').textContent = getEditorPyFilename(q, isTb) + '.py';
   document.getElementById('codePassedBadge').classList.toggle('hidden', !passed);
   document.getElementById('codeNextBtn')?.classList.toggle('hidden', !passed);
 
@@ -2805,10 +2805,11 @@ async function copySandboxCode() {
   }
 }
 
-// v9.17：下載 .py —— 原文照存（UTF-8 純文字），所有空格、Tab 縮排及空行完全保留
+// v9.17：下載程式碼 —— 存成 .txt（Windows 記事本可直接打開），原文照存（UTF-8），所有空格、Tab 縮排及空行完全保留
 function savePyTextFile(txt, filename) {
-  const name = String(filename || 'main.py');
-  const blob = new Blob([String(txt == null ? '' : txt)], { type: 'application/octet-stream' });
+  const name = String(filename || 'main.txt');
+  // 前置 UTF-8 BOM：舊版記事本都唔會變亂碼；Python 3 讀取時會自動略過
+  const blob = new Blob(['\uFEFF' + String(txt == null ? '' : txt)], { type: 'text/plain;charset=utf-8' });
   if (window.navigator && typeof window.navigator.msSaveOrOpenBlob === 'function') {
     window.navigator.msSaveOrOpenBlob(blob, name);
     return true;
@@ -2826,10 +2827,18 @@ function savePyTextFile(txt, filename) {
   return true;
 }
 
+// v9.17.1：檔名用學生睇到嘅題號 —— 課本例題 BK_11；計分練習 ex_L13_6（每課都由 1 開始，所以加課次免撞名）
 function getEditorPyFilename(q, isTb) {
-  const raw = q ? String(q.id || 'main') : 'main';
-  const safe = raw.replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'main';
-  return (isTb ? 'TB_' : '') + safe + '.py';
+  if (!q) return 'main';
+  if (isTb) {
+    const all = (typeof TEXTBOOK_EXAMPLES !== 'undefined' && Array.isArray(TEXTBOOK_EXAMPLES)) ? TEXTBOOK_EXAMPLES : [];
+    const idx = all.findIndex((x) => x.id === q.id);
+    return 'BK_' + (idx >= 0 ? idx + 1 : String(q.id || 'x').replace(/[^A-Za-z0-9]+/g, '_'));
+  }
+  const chList = (typeof LEVELS !== 'undefined' ? LEVELS : []).filter((x) => Number(x.ch) === Number(q.ch));
+  const idx = chList.findIndex((x) => x.id === q.id);
+  const lc = String(q.lcode || '').replace(/[^A-Za-z0-9]+/g, '');
+  return 'ex_' + (lc ? lc + '_' : '') + (idx >= 0 ? idx + 1 : (q.tier || 1));
 }
 
 function downloadEditorCode() {
@@ -2840,10 +2849,10 @@ function downloadEditorCode() {
     return;
   }
   const q = typeof getActiveQuestion === 'function' ? getActiveQuestion() : null;
-  const fname = getEditorPyFilename(q, state.tab === 'textbook');
+  const fname = getEditorPyFilename(q, state.tab === 'textbook') + '.txt';
   try {
     savePyTextFile(txt, fname);
-    showToast('已下載 ' + fname + '（未完成都會照樣保存）');
+    showToast('已下載 ' + fname + '（可用記事本打開；改名做 .py 就可以喺 IDLE 執行）');
   } catch (e) {
     showToast('下載失敗，請改用長按全選再複製', true);
   }
@@ -2857,8 +2866,8 @@ function downloadSandboxCode() {
     return;
   }
   try {
-    savePyTextFile(txt, 'sandbox.py');
-    showToast('已下載 sandbox.py');
+    savePyTextFile(txt, 'sandbox.txt');
+    showToast('已下載 sandbox.txt（可用記事本打開）');
   } catch (e) {
     showToast('下載失敗，請改用「複製」功能', true);
   }

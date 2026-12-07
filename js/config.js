@@ -2,9 +2,9 @@
 // PYTHON LAB v7.1 — CONFIG, CONSTANTS & GLOBAL STATE
 // =========================================================================
 const APP_TERM = 't1';
-const APP_VERSION = '2026.12.07-t1-v9.17.0';
+const APP_VERSION = '2026.12.07-t1-v9.17.1';
 const APP_VERSION_LABEL = 'Python Lab V3';
-const APP_UPDATED_AT = '2026-12-07  19:30:00';
+const APP_UPDATED_AT = '2026-12-07  20:37:00';
 
 const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxmkM55ieKiKMJOMdbugd3plOSKgNfNeFZjWeZdZOj1ukMFTZCYOaExy_mIrkKUHWME/exec";
 const GOOGLE_CLIENT_ID = "13333491283-9l610elv8e5vqglneb26nq9risf8i11a.apps.googleusercontent.com";
@@ -63,7 +63,7 @@ const LESSON_SHORT_TITLES = {
 
 const PRACTICE_TAXONOMY = [
   { catNum: 1, catKey: "TOPIC_D1_D2", catTitle: "解難、變量與條件", subs: [["1.1", "問題建構與流程"], ["1.2", "變量運算與條件"], ["1.3", "基礎編寫與找輸出"]] },
-  { catNum: 2, catKey: "TOPIC_D3_D6", catTitle: "循環、一維陣列與除錯", subs: [["2.1", "循環與算法追蹤"], ["2.2", "一維陣列操作"], ["2.3", "循環陣列與除錯"]] }
+  { catNum: 2, catKey: "TOPIC_D3_D6", catTitle: "循環、一維陣列與除錯", subs: [["2.1", "循環與算法追蹤"]] }
 ];
 
 const state = {

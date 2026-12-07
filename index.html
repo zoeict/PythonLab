@@ -17,7 +17,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
-  <link rel="stylesheet" href="./css/styles.css?v=9.17.0-t1" />
+  <link rel="stylesheet" href="./css/styles.css?v=9.17.1-t1" />
 </head>
 <body>
 
@@ -134,7 +134,7 @@
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                 <span id="hero-ring-title" class="t-mono text-[10px] font-semibold" style="color: var(--ink-muted);">總進度</span>
                 <span id="hero-total-pct" class="font-display font-bold text-[22px] leading-tight" style="color: var(--ink-primary);">0%</span>
-                <span id="hero-total-num" class="t-mono text-[10.5px]" style="color: var(--ink-muted);">0/334</span>
+                <span id="hero-total-num" class="t-mono text-[10.5px]" style="color: var(--ink-muted);">0/241</span>
               </div>
             </div>
 
@@ -152,7 +152,7 @@
               <button type="button" id="hero-legend-extra" class="hero-legend-chip" onmouseenter="hlHeroRing('extra')" onmouseleave="hlHeroRing(null)" onclick="switchTab('extra')">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: #00F5A0;"></span>
                 <span>額外操練</span>
-                <span id="hero-row-extra-num" class="t-mono ml-1" style="color: var(--ink-muted);">0/247</span>
+                <span id="hero-row-extra-num" class="t-mono ml-1" style="color: var(--ink-muted);">0/154</span>
               </button>
             </div>
           </div>
@@ -383,8 +383,8 @@
 
       <div class="flex justify-end pt-1">
         <div class="text-right t-mono text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl" style="color: var(--ink-muted); background: var(--bg-glass); border: 1px solid var(--hairline);">
-          <div>版本：<span id="homeVersion" class="font-semibold" style="color: var(--ink-secondary);">v9.17.0</span></div>
-          <div>更新時間：<span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-07  19:30:00</span></div>
+          <div>版本：<span id="homeVersion" class="font-semibold" style="color: var(--ink-secondary);">v9.17.1</span></div>
+          <div>更新時間：<span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-07  20:37:00</span></div>
         </div>
       </div>
     </section>
@@ -479,7 +479,7 @@
                       <span id="editorTeacherBadge" class="hidden t-mono px-2 py-0.5 rounded-full font-semibold" style="background: rgba(44, 216, 137, 0.22); color: #6EE7B7;">老師答案已載入</span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                      <button type="button" id="downloadPyBtn" onclick="downloadEditorCode()" class="key-chip" title="下載目前編程框內容（.py 檔，未完成都可以下載）">⬇ .py</button>
+                      <button type="button" id="downloadPyBtn" onclick="downloadEditorCode()" class="key-chip" title="下載目前編程框內容（存成 .txt，可用記事本打開；未完成都可以下載）">下載 .py</button>
                       <button type="button" id="undoCodeBtn" onclick="undoCode()" class="key-chip" title="復原上一步（防誤刪）">↶ 復原</button>
                       <button type="button" onclick="resetCode()" class="key-chip">重設</button>
                     </div>
@@ -893,13 +893,13 @@
   </div>
 
   <!-- MODULAR SCRIPTS -->
-  <script src="./js/data-curriculum.js?v=9.17.0-t1" defer></script>
-  <script src="./js/data-practice.js?v=9.17.0-t1" defer></script>
-  <script src="./js/config.js?v=9.17.0-t1" defer></script>
-  <script src="./js/api.js?v=9.17.0-t1" defer></script>
-  <script src="./js/pyodide-engine.js?v=9.17.0-t1" defer></script>
-  <script src="./js/fx-crystal-badge.js?v=9.17.0-t1" defer></script>
-  <script src="./js/mascot-oei.js?v=9.17.0-t1" defer></script>
-  <script src="./js/ui-app.js?v=9.17.0-t1" defer></script>
+  <script src="./js/data-curriculum.js?v=9.17.1-t1" defer></script>
+  <script src="./js/data-practice.js?v=9.17.1-t1" defer></script>
+  <script src="./js/config.js?v=9.17.1-t1" defer></script>
+  <script src="./js/api.js?v=9.17.1-t1" defer></script>
+  <script src="./js/pyodide-engine.js?v=9.17.1-t1" defer></script>
+  <script src="./js/fx-crystal-badge.js?v=9.17.1-t1" defer></script>
+  <script src="./js/mascot-oei.js?v=9.17.1-t1" defer></script>
+  <script src="./js/ui-app.js?v=9.17.1-t1" defer></script>
 </body>
 </html>

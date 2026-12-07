@@ -305,6 +305,7 @@ async function loadCloudProgressByEmail(email) {
       state.completed = { ...(p.completed || {}) };
       tbState.done = { ...(p.tbDone || {}) };
       practiceState.done = { ...(p.practiceDone || {}) };
+      practiceState.revealed = { ...(p.practiceRevealed || {}) };
       const codes = p.latestPassedCode || p.latestCode || {};
       state.passedCode = { ...state.passedCode, ...codes };
       if (state.student) {

@@ -448,6 +448,8 @@ html[data-theme="dark"] .hero-mod-row:hover { border-color: #E6FF00; }
 html[data-theme="dark"] .mcq-opt:hover { border-color: #E6FF00; }
 .mcq-opt.is-selected { background: #E6FF00; border-color: #E6FF00; color: #111111; font-weight: 700; }
 .mcq-opt.is-correct { background: var(--accent-mint-soft); border-color: var(--accent-mint); color: var(--accent-mint-ink); font-weight: 700; }
+.mcq-opt.is-disabled { pointer-events: none; opacity: 0.72; }
+.mcq-opt.is-correct.is-disabled { opacity: 1; }
 .mcq-opt.is-wrong { background: var(--accent-err-soft); border-color: var(--accent-err); color: var(--accent-err); }
 
 /* Slide-Out Drawers */
@@ -1376,6 +1378,7 @@ html, body, button, input, select, textarea,
   background: #E6FF00;
   color: #111111;
 }
+.q-num-chip.is-revealed { border-style: dashed; color: var(--ink-muted); text-decoration: line-through; }
 .q-num-chip.is-active {
   background: #E6FF00;
   border-color: #E6FF00;
@@ -1963,4 +1966,12 @@ nav[aria-label="手機導覽"] .nav-tab { min-width: 0; padding-left: 0 !importa
     gap: 3px !important;
     letter-spacing: -0.01em;
   }
+}
+
+/* v9.17：編程框頂部加咗「⬇ .py」下載鍵 —— 細屏幕縮細按鈕，檔名過長時以省略號收起，保持一行 */
+@media (max-width: 400px) {
+  .editor-header { gap: 6px !important; padding-left: 10px !important; padding-right: 10px !important; }
+  .editor-header .key-chip { padding: 3px 8px; font-size: 11px; }
+  .editor-header > div:first-child { flex-wrap: nowrap !important; min-width: 0; }
+  #codeFilename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34vw; display: inline-block; }
 }

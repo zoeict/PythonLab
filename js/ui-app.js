@@ -79,6 +79,8 @@ function syncVersionMetaUI() {
   const updEl = document.getElementById('homeUpdatedAt');
   if (verEl && typeof APP_VERSION_LABEL !== 'undefined') verEl.textContent = APP_VERSION_LABEL;
   if (updEl && typeof APP_UPDATED_AT !== 'undefined') updEl.textContent = APP_UPDATED_AT;
+  const verNumEl = document.getElementById('homeVersion');
+  if (verNumEl && typeof APP_VERSION !== 'undefined') { const mv = String(APP_VERSION).match(/v\d+(?:\.\d+)+/); verNumEl.textContent = mv ? mv[0] : APP_VERSION; }
 }
 
 function toggleTheme() {
@@ -254,6 +256,8 @@ function signOutUser() {
   tbState.done = {};
   practiceState.done = {};
   practiceState.attempts = {};
+  practiceState.revealed = {};
+  practiceState.revealData = {};
   state.teacherShowAnswer = false;
   if (typeof renderLeaderboardsLocked === 'function') renderLeaderboardsLocked();
   state.lastPasteBlocked = false;
@@ -335,8 +339,8 @@ async function toggleTeacherOption(key) {
 
 // --- Home Page ---
 let _heroRingStats = {
-  total: { label: '總進度', pct: 0, num: '0/368' },
-  graded: { label: '計分練習', pct: 0, num: '0/70' },
+  total: { label: '總進度', pct: 0, num: '0/334' },
+  graded: { label: '計分練習', pct: 0, num: '0/36' },
   textbook: { label: '課本例題', pct: 0, num: '0/51' },
   extra: { label: '額外操練', pct: 0, num: '0/247' }
 };
@@ -365,7 +369,7 @@ function syncHomeProgress() {
   const g = Object.keys(state.completed || {}).length;
   const t = Object.keys(tbState.done || {}).length;
   const e = Object.keys(practiceState.done || {}).length;
-  const gTot = (typeof LEVELS !== 'undefined' && LEVELS.length) ? LEVELS.length : 70;
+  const gTot = (typeof LEVELS !== 'undefined' && LEVELS.length) ? LEVELS.length : 36;
   const tTot = (typeof TEXTBOOK_EXAMPLES !== 'undefined' && TEXTBOOK_EXAMPLES.length) ? TEXTBOOK_EXAMPLES.length : 51;
   const eTot = getVisiblePracticeBank().length || 247;
   const total = g + t + e;
@@ -434,8 +438,8 @@ function mapItemToProgAxes(item, kind) {
   if (kind === 'quest') {
     const ch = Number(item.ch || 1);
     if (ch === 1 || ch === 10 || ch === 14) axes.add(0);
-    if (ch === 2 || ch === 2.5 || ch === 12 || ch === 15 || ch === 22) axes.add(1);
-    if (ch === 1 || ch === 2 || ch === 2.5 || ch === 3 || ch === 4 || ch === 12) axes.add(2);
+    if (ch === 2 || ch === 2.5 || ch === 4.5 || ch === 12 || ch === 15 || ch === 22) axes.add(1);
+    if (ch === 1 || ch === 2 || ch === 2.5 || ch === 3 || ch === 4 || ch === 4.5 || ch === 12) axes.add(2);
     if ([5, 6, 7, 8, 9, 13, 17, 18, 19, 20, 21, 22].includes(ch)) axes.add(3);
     if (ch === 11 || item.type === 'debug_quiz' || item.type === 'dryrun') axes.add(4);
     if (item.type === 'py' || ch === 15 || ch === 16 || ch === 23) axes.add(5);
@@ -540,7 +544,7 @@ function updateProgrammingRadar(customCompleted, customTbDone, customPracticeDon
     const qDoneCnt = Object.keys(compMap).filter((k) => compMap[k]).length;
     const tbDoneCnt = Object.keys(tbMap).filter((k) => tbMap[k]).length;
     const prDoneCnt = Object.keys(prMap).filter((k) => prMap[k]).length;
-    const qTotCnt = (typeof LEVELS !== 'undefined' && LEVELS.length) ? LEVELS.length : 70;
+    const qTotCnt = (typeof LEVELS !== 'undefined' && LEVELS.length) ? LEVELS.length : 36;
     const tbTotCnt = (typeof TEXTBOOK_EXAMPLES !== 'undefined' && TEXTBOOK_EXAMPLES.length) ? TEXTBOOK_EXAMPLES.length : 51;
     const prTotCnt = prBank.length || 247;
     const qPct = Math.min(100, (qDoneCnt / qTotCnt) * 100);
@@ -888,6 +892,11 @@ function isItemPassed(item) {
 
 function setFilter(f) {
   state.filter = f;
+  const pillList = getPillBarQuestions();
+  if (pillList.length && !pillList.some((q) => q.id === state.activeId[state.tab])) {
+    selectQuestion(pillList[0].id, false);
+    return;
+  }
   renderPractice();
 }
 
@@ -999,6 +1008,18 @@ function renderSegmentedQuestionNav(list, activeId, autoSyncPage = true) {
     return;
   }
 
+  const activeQ = getActiveQuestion();
+  let fullList = [];
+  if (state.tab === 'graded') {
+    const ch = activeQ ? activeQ.ch : 1;
+    fullList = (typeof LEVELS !== 'undefined' ? LEVELS : []).filter((q) => Number(q.ch) === Number(ch));
+  } else {
+    fullList = getFullTabList();
+  }
+  const origNumMap = new Map();
+  fullList.forEach((q, i) => origNumMap.set(q.id, i + 1));
+  const getOrigNum = (q, fallbackIdx) => (q && origNumMap.has(q.id)) ? origNumMap.get(q.id) : (fallbackIdx + 1);
+
   if (state.tab === 'graded') {
     rangeEl?.classList.add('hidden');
     row2El.classList.add('hidden');
@@ -1011,7 +1032,7 @@ function renderSegmentedQuestionNav(list, activeId, autoSyncPage = true) {
       if (locked) cls.push('is-locked');
       if (isAct) cls.push('is-active');
       else if (passed) cls.push('is-passed');
-      const numLabel = String(idx + 1);
+      const numLabel = String(getOrigNum(q, idx));
       return `<button type="button" title="${escapeHtml(q.id)}" class="${cls.join(' ')}" data-qid="${escapeHtml(q.id)}" onclick="selectQuestion(this.dataset.qid, true)">${numLabel}${locked ? ' 🔒' : ''}</button>`;
     }).join('');
     return;
@@ -1034,9 +1055,11 @@ function renderSegmentedQuestionNav(list, activeId, autoSyncPage = true) {
     if (totalPages > 1) {
       rangeEl.classList.remove('hidden');
       rangeEl.innerHTML = Array.from({ length: totalPages }, (_, p) => {
-        const s = p * pageSize + 1;
-        const e = Math.min(list.length, (p + 1) * pageSize);
-        return `<button type="button" class="q-range-btn ${p === curPage ? 'is-active' : ''}" onclick="setQuestionNavPage(${p})">${s}–${e}</button>`;
+        const startIdx = p * pageSize;
+        const endIdx = Math.min(list.length, (p + 1) * pageSize) - 1;
+        const s = getOrigNum(list[startIdx], startIdx);
+        const e = getOrigNum(list[endIdx], endIdx);
+        return `<button type="button" class="q-range-btn ${p === curPage ? 'is-active' : ''}" onclick="setQuestionNavPage(${p})">${s === e ? s : `${s}–${e}`}</button>`;
       }).join('');
     } else {
       rangeEl.classList.add('hidden');
@@ -1050,10 +1073,13 @@ function renderSegmentedQuestionNav(list, activeId, autoSyncPage = true) {
     const isAct = q.id === activeId;
     const passed = isItemPassed(q);
     const cls = ['q-num-chip'];
+    const revealedChip = state.tab === 'extra' && !passed && Boolean(practiceState.revealed && practiceState.revealed[q.id]);
     if (isAct) cls.push('is-active');
     else if (passed) cls.push('is-passed');
-    const label = String(absIdx + 1);
-    const tip = state.tab === 'textbook' ? shortenCatalogTitle(q.title) : `第 ${absIdx + 1} 題`;
+    else if (revealedChip) cls.push('is-revealed');
+    const origNum = getOrigNum(q, absIdx);
+    const label = String(origNum);
+    const tip = state.tab === 'textbook' ? shortenCatalogTitle(q.title) : (revealedChip ? `第 ${origNum} 題（已揭曉答案，不計分）` : `第 ${origNum} 題`);
     return `<button type="button" title="${escapeHtml(tip)}" class="${cls.join(' ')}" data-qid="${escapeHtml(q.id)}" onclick="selectQuestion(this.dataset.qid, true)">${escapeHtml(label)}</button>`;
   }).join('');
 
@@ -1137,7 +1163,7 @@ async function renderCodingWorkbench(q) {
   document.getElementById('codeTitle').textContent = cleanTitle;
   document.getElementById('codePrompt').innerHTML = renderPromptHtml(isTb ? (q.taskPrompt || q.concept || '') : (q.prompt || ''));
   syncTierDiffUI(q);
-  document.getElementById('codeFilename').textContent = isTb ? 'solution.py' : `${q.lcode || q.id}_${q.tier || 1}.py`;
+  document.getElementById('codeFilename').textContent = getEditorPyFilename(q, isTb);
   document.getElementById('codePassedBadge').classList.toggle('hidden', !passed);
   document.getElementById('codeNextBtn')?.classList.toggle('hidden', !passed);
 
@@ -2074,6 +2100,8 @@ async function renderExtraQuestion(q) {
     expBox.classList.add('hidden');
   }
 
+  const exSubmitBtn = document.getElementById('extraSubmitBtn');
+  if (exSubmitBtn) { exSubmitBtn.disabled = false; exSubmitBtn.classList.remove('hidden'); }
   const grid = document.getElementById('mcqOptionsGrid');
   const shortWrap = document.getElementById('extraShortWrap');
   const shortInp = document.getElementById('extraShortInput');
@@ -2097,6 +2125,9 @@ async function renderExtraQuestion(q) {
         </button>
       `;
     }).join('');
+    if (!passed && !showTeach && practiceState.revealed && practiceState.revealed[q.id]) {
+      showExtraRevealedState(q, practiceState.revealData[q.id] || null);
+    }
   } else {
     grid.classList.add('hidden');
     shortWrap.classList.remove('hidden');
@@ -2105,7 +2136,43 @@ async function renderExtraQuestion(q) {
   }
 }
 
+// v9.17：錯滿 3 次 —— 鎖定選項、標示正確答案及顯示解析（不計分、不扣分）
+async function showExtraRevealedState(q, data) {
+  if (!q) return;
+  let info = data;
+  if (!info) {
+    const res = await callCloudGrader({ action: 'practice_reveal', id: q.id });
+    const curQ = getActiveQuestion();
+    if (!curQ || curQ.id !== q.id) return;
+    if (res && res.status === 'ok') {
+      info = { correct: res.correct, explain: res.explain || '' };
+      practiceState.revealData[q.id] = info;
+    } else {
+      info = { correct: '', explain: '' };
+    }
+  }
+  const corr = String(info.correct || '').toUpperCase();
+  document.querySelectorAll('#mcqOptionsGrid .mcq-opt').forEach((b) => {
+    b.classList.add('is-disabled');
+    b.classList.remove('is-selected');
+    b.setAttribute('aria-disabled', 'true');
+    if (corr && b.dataset.eopt === corr) b.classList.add('is-correct');
+  });
+  const exSubmitBtn = document.getElementById('extraSubmitBtn');
+  if (exSubmitBtn) exSubmitBtn.disabled = true;
+  state.selectedExtraOpt = '';
+  const fb = document.getElementById('mcqFeedback');
+  if (fb) {
+    fb.classList.remove('hidden');
+    fb.style.background = 'var(--accent-lemon-soft)';
+    fb.style.color = 'var(--ink-primary)';
+    fb.innerHTML = `<div>此題已答錯 ${MCQ_REVEAL_AFTER} 次，答案已揭曉${corr ? `：<b>${escapeHtml(corr)}</b>` : ''}。此題不計自學分，亦不會扣分。</div>` +
+      (info.explain ? `<div class="mt-2 pt-2 hairline-t font-normal">${renderPracticeMd(info.explain)}</div>` : '');
+  }
+}
+
 function chooseExtraMcq(letter, btn) {
+  if (btn && btn.classList.contains('is-disabled')) return;
   state.selectedExtraOpt = letter;
   document.querySelectorAll('#mcqOptionsGrid .mcq-opt').forEach((b) => b.classList.remove('is-selected'));
   btn.classList.add('is-selected');
@@ -2119,6 +2186,10 @@ async function submitExtraAnswer() {
   let payload = null;
 
   if (q.mode === 'mcq') {
+    if (practiceState.revealed && practiceState.revealed[q.id] && !practiceState.done[q.id]) {
+      showToast('此題答案已揭曉，不再計分，請做下一題', true);
+      return;
+    }
     if (!state.selectedExtraOpt) { showToast('請先選擇一個答案', true); return; }
     payload = { action: 'grade', kind: 'practice_mcq', id: q.id, selected: state.selectedExtraOpt };
   } else {
@@ -2176,10 +2247,20 @@ async function submitExtraAnswer() {
       playSuccess();
       if (window.MascotOEI) window.MascotOEI.react('pass');
       refreshPracticeBadgesOnly();
+    } else if (q.mode === 'mcq' && res.revealed) {
+      practiceState.revealed[q.id] = true;
+      practiceState.revealData[q.id] = { correct: res.correct || '', explain: res.explain || '' };
+      playError();
+      if (window.MascotOEI) window.MascotOEI.react('wrong');
+      showExtraRevealedState(q, practiceState.revealData[q.id]);
+      refreshPracticeBadgesOnly();
     } else {
       fb.style.background = 'var(--accent-err-soft)';
       fb.style.color = 'var(--accent-err)';
-      const errTitle = escapeHtml((res && res.message) || '✗ 答案未正確，請再試一次。');
+      const triesTxt = (q.mode === 'mcq' && typeof res.triesLeft === 'number')
+        ? `✗ 答案未正確，尚餘 ${res.triesLeft} 次機會（錯滿 ${MCQ_REVEAL_AFTER} 次會直接顯示答案，該題不計分）。`
+        : '';
+      const errTitle = escapeHtml((res && res.message) || triesTxt || '✗ 答案未正確，請再試一次。');
       fb.innerHTML = `<div>${errTitle}</div>` + (res.explain ? `<div class="mt-2 pt-2 hairline-t font-normal" style="color: var(--ink-primary);">${renderPracticeMd(res.explain)}</div>` : '');
       playError();
       if (window.MascotOEI) window.MascotOEI.react('wrong');
@@ -2724,23 +2805,59 @@ async function copySandboxCode() {
   }
 }
 
+// v9.17：下載 .py —— 原文照存（UTF-8 純文字），所有空格、Tab 縮排及空行完全保留
+function savePyTextFile(txt, filename) {
+  const name = String(filename || 'main.py');
+  const blob = new Blob([String(txt == null ? '' : txt)], { type: 'application/octet-stream' });
+  if (window.navigator && typeof window.navigator.msSaveOrOpenBlob === 'function') {
+    window.navigator.msSaveOrOpenBlob(blob, name);
+    return true;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.rel = 'noopener';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+function getEditorPyFilename(q, isTb) {
+  const raw = q ? String(q.id || 'main') : 'main';
+  const safe = raw.replace(/[^A-Za-z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'main';
+  return (isTb ? 'TB_' : '') + safe + '.py';
+}
+
+function downloadEditorCode() {
+  const ed = document.getElementById('codeEditor');
+  const txt = ed ? ed.value : '';
+  if (!txt.length) {
+    showToast('編程框暫時未有內容可下載', true);
+    return;
+  }
+  const q = typeof getActiveQuestion === 'function' ? getActiveQuestion() : null;
+  const fname = getEditorPyFilename(q, state.tab === 'textbook');
+  try {
+    savePyTextFile(txt, fname);
+    showToast('已下載 ' + fname + '（未完成都會照樣保存）');
+  } catch (e) {
+    showToast('下載失敗，請改用長按全選再複製', true);
+  }
+}
+
 function downloadSandboxCode() {
   const ed = document.getElementById('sandboxEditor');
   const txt = ed ? ed.value : '';
-  if (!txt.trim()) {
+  if (!txt.length) {
     showToast('目前沒有可下載的程式碼', true);
     return;
   }
   try {
-    const blob = new Blob([txt], { type: 'text/x-python;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'sandbox.py';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    savePyTextFile(txt, 'sandbox.py');
     showToast('已下載 sandbox.py');
   } catch (e) {
     showToast('下載失敗，請改用「複製」功能', true);

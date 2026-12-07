@@ -2,9 +2,9 @@
 // PYTHON LAB v7.1 — CONFIG, CONSTANTS & GLOBAL STATE
 // =========================================================================
 const APP_TERM = 't1';
-const APP_VERSION = '2026.12.06-t1-v9.16.8';
+const APP_VERSION = '2026.12.07-t1-v9.17.0';
 const APP_VERSION_LABEL = 'Python Lab V3';
-const APP_UPDATED_AT = '2026-12-05  00:22:00';
+const APP_UPDATED_AT = '2026-12-07  19:30:00';
 
 const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxmkM55ieKiKMJOMdbugd3plOSKgNfNeFZjWeZdZOj1ukMFTZCYOaExy_mIrkKUHWME/exec";
 const GOOGLE_CLIENT_ID = "13333491283-9l610elv8e5vqglneb26nq9risf8i11a.apps.googleusercontent.com";
@@ -37,8 +37,9 @@ const LESSON_SHORT_TITLES = {
   1: "順序結構與變量交換",
   2: "條件判斷與多分支",
   2.5: "進階嵌套選擇與縮排",
-  3: "條件循環與結束值",
-  4: "計數循環與累加器",
+  3: "計數循環與累加器",
+  4: "條件循環與結束值",
+  4.5: "循環配合 if 判斷",
   5: "一維陣列與反轉",
   6: "平行列表與頻數統計",
   7: "線性檢索",
@@ -105,7 +106,8 @@ const state = {
 
 // Module state stores (textbook & extra practice)
 const tbState = { done: {} };
-const practiceState = { done: {}, attempts: {} };
+const practiceState = { done: {}, attempts: {}, revealed: {}, revealData: {} };
+const MCQ_REVEAL_AFTER = 3; // v9.17：額外操練選擇題錯 3 次即揭曉答案（不計自學分、不扣分）
 
 // In-memory drafts
 const _memDrafts = {};

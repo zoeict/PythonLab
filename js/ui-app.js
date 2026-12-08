@@ -787,7 +787,7 @@ async function switchTab(tabName) {
   const sandEl = document.getElementById('view-sandbox');
   closeDrawers();
   if (tabName !== 'sandbox') stopSandboxDryRunAuto();
-  try { window.scrollTo(0, 0); } catch (e) {}
+  try { window.scrollTo(0, 0); const sc = document.getElementById('appScroll'); if (sc) sc.scrollTop = 0; } catch (e) {}
 
   if (tabName === 'home') {
     homeEl.classList.remove('hidden');

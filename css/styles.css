@@ -645,7 +645,7 @@ html {
 }
 
 @media (max-width: 767px) {
-  #oeiMascotStage { right: 12px; bottom: 76px; }
+  #oeiMascotStage { right: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .oei-figure-wrap { width: 92px; height: 88px; }
   .oei-sprite { width: 86px; height: 86px; object-fit: contain; }
   .oei-bubble { max-width: 210px; padding: 8px 12px; font-size: 12px; }
@@ -1974,4 +1974,33 @@ nav[aria-label="手機導覽"] .nav-tab { min-width: 0; padding-left: 0 !importa
   .editor-header .key-chip { padding: 3px 8px; font-size: 11px; }
   .editor-header > div:first-child { flex-wrap: nowrap !important; min-width: 0; }
   #codeFilename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 34vw; display: inline-block; }
+}
+
+
+/* ============================================================
+   v9.17.3 iPhone／iPad 修正
+   1) iOS Safari 嘅 WebKit bug：網頁本身捲動時，position: fixed 嘅底部導航欄會「浮」上畫面中間。
+      觸控裝置改為由 #appScroll 負責捲動，成個網頁本身唔再捲動，底部導航欄就會一直貼住底。
+   2) 手機版提示訊息改喺頂部顯示，唔再同右下角吉祥物對話氣泡重疊。
+   ============================================================ */
+@media (hover: none) and (pointer: coarse) {
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  #appScroll {
+    position: fixed;
+    inset: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 767px) {
+  #toastBox {
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    transform: translateY(-14px);
+  }
+  #toastBox.is-visible { transform: translateY(0); }
 }

@@ -495,7 +495,12 @@ async function fetchHomeStudentProfile(targetEmail = '') {
   window.addEventListener('error', (ev) => {
     // 圖片／檔案載入失敗（ev.target 唔係 window）都記錄低
     if (ev && ev.target && ev.target !== window && (ev.target.src || ev.target.href)) {
-      reportClientError('resource', '載入失敗：' + (ev.target.src || ev.target.href), ev.target.tagName || '', '');
+      const el = ev.target;
+      // v9.17.3：第一次失敗由 index.html <head> 嘅處理器自動重試，唔記錄；重試都失敗先記錄
+      if (ev.plRetry) return;
+      // 離開／重新整理頁面時被瀏覽器中斷嘅載入唔算錯誤
+      if (document.visibilityState === 'hidden') return;
+      reportClientError('resource', '載入失敗：' + (el.src || el.href), el.tagName || '', '');
       return;
     }
     const err = ev && ev.error;
@@ -506,7 +511,10 @@ async function fetchHomeStudentProfile(targetEmail = '') {
   window.addEventListener('unhandledrejection', (ev) => {
     const r = ev ? ev.reason : null;
     const msg = (r && r.message) ? r.message : String(r);
-    reportClientError('promise', msg, '', r && r.stack);
+    // v9.17.3：「Load failed」／「Failed to fetch」係網絡中斷（例如 Wi-Fi 唔穩、關閉分頁），分類為 network，唔當程式錯誤
+    const isNet = /^(Load failed|Failed to fetch|NetworkError when attempting to fetch resource\.?)$/i.test(String(msg).trim());
+    if (isNet && (document.visibilityState === 'hidden' || navigator.onLine === false)) return;
+    reportClientError(isNet ? 'network' : 'promise', isNet ? ('網絡中斷：' + msg) : msg, '', r && r.stack);
   });
 
   window.reportClientError = reportClientError;

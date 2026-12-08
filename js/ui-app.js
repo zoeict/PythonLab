@@ -1189,7 +1189,12 @@ async function renderCodingWorkbench(q) {
   } else {
     const les = getLessonByCh(q.ch);
     const st = getChapterStats(q.ch);
-    b1.textContent = `+${q.xp || 20} 分`;
+    const baseXp = Number(q.xp) || 20;
+    if (isTierSelectable(q)) {
+      b1.textContent = hasCopiedOneStar(q) ? `+${baseXp} 分（已複製一星，只計一星）` : `★ +${baseXp} · ★★ +${Math.round(baseXp * TWO_STAR_XP_MULT)} 分`;
+    } else {
+      b1.textContent = `+${baseXp} 分`;
+    }
     b1.style.background = 'var(--accent-lemon-soft)';
     b1.style.color = 'var(--ink-primary)';
     b2.classList.remove('hidden');
@@ -1770,6 +1775,8 @@ async function runCode(isSubmit) {
       id: q.id,
       lesson: q.lcode || '',
       tier: q.typeLabel || '',
+      starMode: getTierDiffMode(q),
+      copiedOneStar: hasCopiedOneStar(q),
       attempts: state.attempts[q.id] || 1,
       aiFlags: flags,
       code: code.slice(0, 20000), // v9.14：伺服器會重新執行完整程式碼
@@ -1816,7 +1823,11 @@ async function runCode(isSubmit) {
     if (cloudRes.passed) {
       state.completed[q.id] = true;
       state.passedCode[q.id] = code;
-      setBadge('✓ 已過關', 'ok');
+      setBadge(cloudRes.starAwarded === 2 ? '✓ 已過關 ★★' : '✓ 已過關', 'ok');
+      if (Number(cloudRes.gained) > 0) {
+        const starNote = cloudRes.starAwarded === 2 ? '（★★ 二星）' : (cloudRes.starAwarded === 1 && cloudRes.copiedOneStar ? '（曾喺一星複製程式碼，只計一星）' : '');
+        showToast(`+${cloudRes.gained} 分${starNote}`);
+      }
       document.getElementById('codePassedBadge').classList.remove('hidden');
       playSuccess();
       document.getElementById('codeNextBtn')?.classList.remove('hidden');
@@ -2628,6 +2639,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderThemeUI();
   syncVersionMetaUI();
   bindSecurityAndErgonomics();
+  bindOneStarCopyWatch();
   fetchAppConfig();
   initPyodideEngine();
 
@@ -2857,6 +2869,7 @@ function downloadEditorCode() {
     return;
   }
   const q = typeof getActiveQuestion === 'function' ? getActiveQuestion() : null;
+  if (q && state.tab === 'graded') markCopiedOneStar(q);
   const fname = getEditorPyFilename(q, state.tab === 'textbook') + '.txt';
   try {
     savePyTextFile(txt, fname);
@@ -3258,6 +3271,39 @@ function isTierSelectable(q) {
   return Boolean(q && state.tab === 'graded' && q.type === 'py' && (Number(q.tier) === 3 || Number(q.tier) === 4));
 }
 
+// v9.21：Level 3–4 二星（空白編程框）分數 = 一星 × 1.5；喺一星複製／剪下／拖曳／下載過程式碼，嗰題就只計一星
+const TWO_STAR_XP_MULT = 1.5;
+function copyOneStarKey(qid) {
+  const k = lsDraftKey(qid);
+  return k ? (k + '_copy1') : '';
+}
+function hasCopiedOneStar(q) {
+  if (!q) return false;
+  try { const k = copyOneStarKey(q.id); return Boolean(k && localStorage.getItem(k) === '1'); } catch (e) { return false; }
+}
+function markCopiedOneStar(q) {
+  if (!q || isTeacherUser() || state.tab !== 'graded' || !isTierSelectable(q) || getTierDiffMode(q) !== 1) return;
+  if (hasCopiedOneStar(q)) return;
+  try { const k = copyOneStarKey(q.id); if (k) localStorage.setItem(k, '1'); } catch (e) {}
+  showToast(`你喺一星複製咗程式碼：今題做一星或二星都只會計一星分數（+${Number(q.xp) || 20}）`, true);
+  syncTierDiffUI(q);
+  const b1 = document.getElementById('codeBadge1');
+  if (b1) b1.textContent = `+${Number(q.xp) || 20} 分（已複製一星，只計一星）`;
+}
+function bindOneStarCopyWatch() {
+  const ed = document.getElementById('codeEditor');
+  if (!ed || ed.dataset.copyWatch) return;
+  ed.dataset.copyWatch = '1';
+  ['copy', 'cut', 'dragstart'].forEach((ev) => {
+    ed.addEventListener(ev, () => {
+      const q = getActiveQuestion();
+      if (!q) return;
+      const selLen = Math.abs((ed.selectionEnd || 0) - (ed.selectionStart || 0));
+      if (ev === 'dragstart' || selLen > 0) markCopiedOneStar(q);
+    });
+  });
+}
+
 function getTierDiffMode(q) {
   if (!isTierSelectable(q)) return 1;
   return _tierDiffPref[q.id] === 2 ? 2 : 1;
@@ -3284,7 +3330,7 @@ function syncTierDiffUI(q) {
   const isTwoStar = selectable && getTierDiffMode(q) === 2;
   if (sw) sw.classList.toggle('is-on', isTwoStar);
   if (btn) btn.setAttribute('aria-pressed', isTwoStar ? 'true' : 'false');
-  if (lbl) lbl.textContent = isTwoStar ? '★★ 難度二星' : '★ 難度一星';
+  if (lbl) lbl.textContent = (isTwoStar ? '★★ 難度二星' : '★ 難度一星') + (selectable ? (hasCopiedOneStar(q) ? '（只計一星分）' : (isTwoStar ? `（+${Math.round((Number(q.xp) || 20) * TWO_STAR_XP_MULT)} 分）` : `（+${Number(q.xp) || 20} 分）`)) : '');
   if (badge) {
     badge.textContent = isTwoStar ? 'ON' : 'OFF';
     badge.style.background = isTwoStar ? 'var(--accent-lemon-soft)' : 'var(--bg-well)';

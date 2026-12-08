@@ -14,10 +14,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&family=Wittgenstein:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet" />
+  <script>
+    /* v9.17.3：本站圖片載入失敗（Safari／學校網絡間中中斷）自動重試一次；要喺 <head> 最早註冊，先捉到頁面一開始嘅圖片 */
+    window.addEventListener('error', function (ev) {
+      var el = ev && ev.target;
+      if (!el || el.tagName !== 'IMG' || !el.src || el.src.indexOf(location.origin) !== 0 || el.getAttribute('data-retried')) return;
+      el.setAttribute('data-retried', '1');
+      ev.plRetry = true;
+      var base = el.src.replace(/([?&])r=\d+$/, '');
+      setTimeout(function () { el.src = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now(); }, 1500);
+    }, true);
+  </script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js" defer></script>
-  <link rel="stylesheet" href="./css/styles.css?v=9.17.3-t1" />
+  <link rel="stylesheet" href="./css/styles.css?v=9.17.5-t1" />
 </head>
 <body>
 
@@ -128,9 +139,9 @@
                 <circle cx="100" cy="100" r="82" fill="none" stroke="var(--hairline)" stroke-width="12" opacity="0.6"/>
                 <circle cx="100" cy="100" r="61" fill="none" stroke="var(--hairline)" stroke-width="12" opacity="0.6"/>
                 <circle cx="100" cy="100" r="40" fill="none" stroke="var(--hairline)" stroke-width="12" opacity="0.6"/>
-                <circle id="hero-ring-graded" class="hero-ring-arc" cx="100" cy="100" r="82" fill="none" stroke="#E6FF00" style="color:#E6FF00;" stroke-width="12" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22" onmouseenter="hlHeroRing('graded')" onmouseleave="hlHeroRing(null)" onclick="switchTab('graded')"/>
-                <circle id="hero-ring-textbook" class="hero-ring-arc" cx="100" cy="100" r="61" fill="none" stroke="#00E5FF" style="color:#00E5FF;" stroke-width="12" stroke-linecap="round" stroke-dasharray="383.27" stroke-dashoffset="383.27" onmouseenter="hlHeroRing('textbook')" onmouseleave="hlHeroRing(null)" onclick="switchTab('textbook')"/>
-                <circle id="hero-ring-extra" class="hero-ring-arc" cx="100" cy="100" r="40" fill="none" stroke="#00F5A0" style="color:#00F5A0;" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" onmouseenter="hlHeroRing('extra')" onmouseleave="hlHeroRing(null)" onclick="switchTab('extra')"/>
+                <circle id="hero-ring-graded" class="hero-ring-arc" cx="100" cy="100" r="82" fill="none" stroke="#E6FF00" style="color:#E6FF00;" stroke-width="12" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22" onmouseenter="window.hlHeroRing && hlHeroRing('graded')" onmouseleave="window.hlHeroRing && hlHeroRing(null)" onclick="switchTab('graded')"/>
+                <circle id="hero-ring-textbook" class="hero-ring-arc" cx="100" cy="100" r="61" fill="none" stroke="#00E5FF" style="color:#00E5FF;" stroke-width="12" stroke-linecap="round" stroke-dasharray="383.27" stroke-dashoffset="383.27" onmouseenter="window.hlHeroRing && hlHeroRing('textbook')" onmouseleave="window.hlHeroRing && hlHeroRing(null)" onclick="switchTab('textbook')"/>
+                <circle id="hero-ring-extra" class="hero-ring-arc" cx="100" cy="100" r="40" fill="none" stroke="#00F5A0" style="color:#00F5A0;" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" onmouseenter="window.hlHeroRing && hlHeroRing('extra')" onmouseleave="window.hlHeroRing && hlHeroRing(null)" onclick="switchTab('extra')"/>
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                 <span id="hero-ring-title" class="t-mono text-[10px] font-semibold" style="color: var(--ink-muted);">總進度</span>
@@ -140,17 +151,17 @@
             </div>
 
             <div class="flex flex-col gap-1">
-              <button type="button" id="hero-legend-graded" class="hero-legend-chip" onmouseenter="hlHeroRing('graded')" onmouseleave="hlHeroRing(null)" onclick="switchTab('graded')">
+              <button type="button" id="hero-legend-graded" class="hero-legend-chip" onmouseenter="window.hlHeroRing && hlHeroRing('graded')" onmouseleave="window.hlHeroRing && hlHeroRing(null)" onclick="switchTab('graded')">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: #E6FF00; border: 1px solid rgba(17,17,17,0.2);"></span>
                 <span>計分練習</span>
                 <span id="hero-row-graded-num" class="t-mono ml-1" style="color: var(--ink-muted);">0/36</span>
               </button>
-              <button type="button" id="hero-legend-textbook" class="hero-legend-chip" onmouseenter="hlHeroRing('textbook')" onmouseleave="hlHeroRing(null)" onclick="switchTab('textbook')">
+              <button type="button" id="hero-legend-textbook" class="hero-legend-chip" onmouseenter="window.hlHeroRing && hlHeroRing('textbook')" onmouseleave="window.hlHeroRing && hlHeroRing(null)" onclick="switchTab('textbook')">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: #00E5FF;"></span>
                 <span>課本例題</span>
                 <span id="hero-row-textbook-num" class="t-mono ml-1" style="color: var(--ink-muted);">0/51</span>
               </button>
-              <button type="button" id="hero-legend-extra" class="hero-legend-chip" onmouseenter="hlHeroRing('extra')" onmouseleave="hlHeroRing(null)" onclick="switchTab('extra')">
+              <button type="button" id="hero-legend-extra" class="hero-legend-chip" onmouseenter="window.hlHeroRing && hlHeroRing('extra')" onmouseleave="window.hlHeroRing && hlHeroRing(null)" onclick="switchTab('extra')">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: #00F5A0;"></span>
                 <span>額外操練</span>
                 <span id="hero-row-extra-num" class="t-mono ml-1" style="color: var(--ink-muted);">0/154</span>
@@ -384,7 +395,7 @@
 
       <div class="flex justify-end pt-1">
         <div class="text-right t-mono text-[11px] leading-relaxed px-2.5 py-1.5 rounded-xl" style="color: var(--ink-muted); background: var(--bg-glass); border: 1px solid var(--hairline);">
-          <div>版本：<span id="homeVersion" class="font-semibold" style="color: var(--ink-secondary);">v9.17.3</span></div>
+          <div>版本：<span id="homeVersion" class="font-semibold" style="color: var(--ink-secondary);">v9.17.5</span></div>
           <div>更新時間：<span id="homeUpdatedAt" class="font-semibold" style="color: var(--ink-secondary);">2026-12-07  20:37:00</span></div>
         </div>
       </div>
@@ -895,13 +906,13 @@
   </div>
 
   <!-- MODULAR SCRIPTS -->
-  <script src="./js/data-curriculum.js?v=9.17.3-t1" defer></script>
-  <script src="./js/data-practice.js?v=9.17.3-t1" defer></script>
-  <script src="./js/config.js?v=9.17.3-t1" defer></script>
-  <script src="./js/api.js?v=9.17.3-t1" defer></script>
-  <script src="./js/pyodide-engine.js?v=9.17.3-t1" defer></script>
-  <script src="./js/fx-crystal-badge.js?v=9.17.3-t1" defer></script>
-  <script src="./js/mascot-oei.js?v=9.17.3-t1" defer></script>
-  <script src="./js/ui-app.js?v=9.17.3-t1" defer></script>
+  <script src="./js/data-curriculum.js?v=9.17.5-t1" defer></script>
+  <script src="./js/data-practice.js?v=9.17.5-t1" defer></script>
+  <script src="./js/config.js?v=9.17.5-t1" defer></script>
+  <script src="./js/api.js?v=9.17.5-t1" defer></script>
+  <script src="./js/pyodide-engine.js?v=9.17.5-t1" defer></script>
+  <script src="./js/fx-crystal-badge.js?v=9.17.5-t1" defer></script>
+  <script src="./js/mascot-oei.js?v=9.17.5-t1" defer></script>
+  <script src="./js/ui-app.js?v=9.17.5-t1" defer></script>
 </body>
 </html>

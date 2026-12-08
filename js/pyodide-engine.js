@@ -99,19 +99,36 @@ async function initPyodideEngine() {
         await new Promise((r) => setTimeout(r, 200));
         tries++;
       }
-      if (typeof loadPyodide !== 'function') {
-        if (typeof window.reportClientError === 'function') window.reportClientError('pyodide', 'Python 引擎檔案（pyodide.js）8 秒內未能載入', 'initPyodideEngine', '');
-        _pyodideInitPromise = null;
-        return null;
+      // v9.17.3：網絡唔穩時自動重試（最多 3 次，每次等耐啲），全部失敗先記錄錯誤
+      const PYO_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+      let lastErr = null;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          if (typeof loadPyodide !== 'function') {
+            await new Promise((resolve) => {
+              const sc = document.createElement('script');
+              sc.src = PYO_URL + 'pyodide.js?retry=' + attempt + '_' + Date.now();
+              sc.onload = resolve; sc.onerror = resolve;
+              document.head.appendChild(sc);
+            });
+          }
+          if (typeof loadPyodide !== 'function') throw new Error('pyodide.js 未能載入');
+          state.pyodide = await loadPyodide({ indexURL: PYO_URL });
+          state.pyodide.runPython(PY_AST_CHECKER);
+          resetVirtualFiles();
+          state.pyodideReady = true;
+          return state.pyodide;
+        } catch (e) {
+          lastErr = e;
+          state.pyodide = null;
+          console.warn('Pyodide init attempt ' + attempt + ' failed:', e);
+          if (attempt < 3) await new Promise((r) => setTimeout(r, 1500 * attempt));
+        }
       }
-      state.pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
-      state.pyodide.runPython(PY_AST_CHECKER);
-      resetVirtualFiles();
-      state.pyodideReady = true;
-      return state.pyodide;
+      throw lastErr || new Error('unknown');
     } catch (err) {
       console.warn('Pyodide init error:', err);
-      if (typeof window.reportClientError === 'function') window.reportClientError('pyodide', 'Python 引擎載入失敗：' + String((err && err.message) || err), 'initPyodideEngine', err && err.stack);
+      if (typeof window.reportClientError === 'function') window.reportClientError('pyodide', 'Python 引擎載入失敗（已重試 3 次）：' + String((err && err.message) || err), 'initPyodideEngine', err && err.stack);
       _pyodideInitPromise = null;
       return null;
     }
